@@ -1,0 +1,1660 @@
+/**
+ * Unified AI & Audio client service for Manim Studio.
+ * Supports:
+ * 1. Local AI running on the user's PC (Ollama, LM Studio, llama.cpp, vLLM, Custom OpenAI-compat)
+ * 2. Local OpenAI-compatible Audio/TTS servers (Kokoro-FastAPI, OpenedAI-Speech, LocalAI)
+ * 3. Server-side Gemini API fallback / Cloud mode (/api/ai/*)
+ * Includes <think> stripping, JSON recovery, single-line Manim normalization, and 1-pass compiler self-repair.
+ */
+
+import { TransitionType } from './stylePresets';
+import { COMPACT_AI_ENGINE_SPEC } from './capabilitiesSpec';
+import {
+  DEFAULT_LOCAL_AI_CONFIG,
+  isLoopbackUrl,
+  loadLocalAiConfig,
+  LocalAiConfig,
+  normalizeLocalBaseUrl,
+} from './localAiConfig';
+import { compileManimScript } from './scriptRunner';
+
+export interface StoryboardSceneDraft {
+  id: string;
+  title: string;
+  visualMetaphor: string;
+  narration: string;
+  durationSec: number;
+  transition: TransitionType;
+  keyElements: string[];
+}
+
+export interface StoryboardResponse {
+  projectTitle: string;
+  narrativeArc: string;
+  scenes: Omit<StoryboardSceneDraft, 'id'>[];
+  engineUsed?: string;
+}
+
+export interface GeneratedScenePayload {
+  title: string;
+  code: string;
+  narration: string;
+  transition: string;
+}
+
+export interface AiCommandResponse {
+  updatedCode: string;
+  summary: string;
+  changes: string[];
+  engineUsed?: string;
+}
+
+export interface QualityCheckItem {
+  category: string;
+  status: 'strong' | 'warning' | 'issue';
+  finding: string;
+  recommendation: string;
+}
+
+export interface QualityAuditResponse {
+  overallScore: number;
+  headline: string;
+  checks: QualityCheckItem[];
+  makeoverSummary: string;
+  makeoverCode: string;
+  engineUsed?: string;
+}
+
+export interface VoiceoverResponse {
+  mimeType: string;
+  base64Audio: string;
+  voiceName: string;
+  engineUsed?: string;
+}
+
+export interface SceneNarrationItem {
+  id: string;
+  narration: string;
+}
+
+export interface LocalModelDiscoveryResult {
+  ok: boolean;
+  detectedKind: 'ollama' | 'openai';
+  models: string[];
+  via: 'direct' | 'proxy';
+  message: string;
+}
+
+interface ChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+function arrayBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const rawText = await res.text();
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    parsed = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
+  } catch {
+    parsed = null;
+  }
+
+  if (!res.ok) {
+    const serverMsg =
+      parsed && typeof parsed.error === 'string'
+        ? parsed.error
+        : `Request failed (${res.status})`;
+    throw new Error(serverMsg);
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('The AI server returned an invalid response. Please try again.');
+  }
+
+  return parsed as T;
+}
+
+/**
+ * Repairs common local LLM & Gemini JSON syntax glitches:
+ * - Raw unescaped newlines/tabs inside JSON strings
+ * - Unescaped inner double quotes inside array elements or code strings
+ * - Missing commas between array elements or objects separated by whitespace/newlines
+ * - Trailing commas before `]` or `}`
+ * - Inline `//` comments outside strings
+ */
+function repairLlmJsonText(input: string): string {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  const nextNonSpaceChar = (src: string, fromIdx: number): string => {
+    for (let j = fromIdx; j < src.length; j++) {
+      const c = src[j];
+      if (c !== ' ' && c !== '\t' && c !== '\r' && c !== '\n') return c;
+    }
+    return '';
+  };
+
+  const prevNonSpaceChar = (src: string): string => {
+    for (let j = src.length - 1; j >= 0; j--) {
+      const c = src[j];
+      if (c !== ' ' && c !== '\t' && c !== '\r' && c !== '\n') return c;
+    }
+    return '';
+  };
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (escaped) {
+      out += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      out += ch;
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      if (!inString) {
+        inString = true;
+        out += ch;
+        continue;
+      }
+      // Check whether this quote legitimately closes a JSON key or string value
+      const nextCh = nextNonSpaceChar(input, i + 1);
+      const isClosingQuote =
+        nextCh === ':' ||
+        nextCh === ',' ||
+        nextCh === '}' ||
+        nextCh === ']' ||
+        nextCh === '';
+
+      if (isClosingQuote) {
+        inString = false;
+        out += ch;
+      } else {
+        // Check if this is the end of an array/object string where the LLM forgot a comma before the next string/object on a new line
+        const restToNewline = input.slice(i + 1, input.indexOf('\n', i + 1) === -1 ? input.length : input.indexOf('\n', i + 1));
+        if (restToNewline.trim() === '' && (nextCh === '"' || nextCh === '{' || nextCh === '[')) {
+          inString = false;
+          out += '",';
+        } else {
+          // Unescaped inner quote inside string value (e.g. Text("Hello") inside JSON) -> escape it!
+          out += '\\"';
+        }
+      }
+      continue;
+    }
+    if (inString) {
+      if (ch === '\n') {
+        out += '\\n';
+      } else if (ch === '\r') {
+        // omit raw CR
+      } else if (ch === '\t') {
+        out += '\\t';
+      } else {
+        out += ch;
+      }
+      continue;
+    }
+
+    // Outside strings: strip // comments
+    if (ch === '/' && input[i + 1] === '/') {
+      while (i < input.length && input[i] !== '\n') i++;
+      out += '\n';
+      continue;
+    }
+
+    // Outside strings: if a new string/object/array starts right after a closing brace/bracket/primitive without a comma
+    if (ch === '"' || ch === '{' || ch === '[') {
+      const prevCh = prevNonSpaceChar(out);
+      if (prevCh === '}' || prevCh === ']' || prevCh === '"') {
+        out += ',';
+      }
+    }
+
+    out += ch;
+  }
+
+  if (inString) {
+    out += '"';
+  }
+
+  // Remove trailing commas before } or ]
+  out = out.replace(/,\s*([}\]])/g, '$1');
+  return out;
+}
+
+/**
+ * Strips reasoning tags (<think>...</think>), markdown code fences, and locates or repairs the JSON object.
+ */
+export function extractJsonFromLlmText<T>(rawText: string, label = 'Local AI'): T {
+  let cleaned = (rawText ?? '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+
+  // If the entire response is wrapped in a ```json ... ``` fence, unwrap it
+  const fencedJsonMatch = cleaned.match(/```json\s*([\s\S]*?)```/i);
+  if (fencedJsonMatch && fencedJsonMatch[1]) {
+    cleaned = fencedJsonMatch[1].trim();
+  } else if (cleaned.startsWith('```') && cleaned.endsWith('```')) {
+    cleaned = cleaned
+      .replace(/^```(?:[a-zA-Z0-9_-]+)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+  }
+
+  const tryParseCandidate = (candidate: string): T | null => {
+    try {
+      return JSON.parse(candidate) as T;
+    } catch {
+      try {
+        const noTrailing = candidate.replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(noTrailing) as T;
+      } catch {
+        try {
+          const repaired = repairLlmJsonText(candidate);
+          return JSON.parse(repaired) as T;
+        } catch {
+          return null;
+        }
+      }
+    }
+  };
+
+  const direct = tryParseCandidate(cleaned);
+  if (direct !== null) return direct;
+
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    const slice = cleaned.slice(firstBrace, lastBrace + 1);
+    const slicedResult = tryParseCandidate(slice);
+    if (slicedResult !== null) return slicedResult;
+  }
+
+  // Fallback for Local AI Command / Scene generation when a smaller local model outputs raw Python ```python ... ``` or regex-extractable fields
+  const pyFence = rawText.match(/```(?:python|py)\s*([\s\S]*?)```/i);
+  if (pyFence && pyFence[1] && pyFence[1].includes('class ')) {
+    const extractedCode = pyFence[1].trim();
+    return {
+      updatedCode: extractedCode,
+      fixedCode: extractedCode,
+      makeoverCode: extractedCode,
+      code: extractedCode,
+      summary: 'Updated scene script with Local AI.',
+      changes: ['Applied scene updates and verified Manim syntax'],
+    } as unknown as T;
+  }
+
+  if (cleaned.includes('from manim import') && cleaned.includes('def construct(self):')) {
+    const idx = cleaned.indexOf('from manim import');
+    const extractedCode = cleaned.slice(idx).trim();
+    return {
+      updatedCode: extractedCode,
+      fixedCode: extractedCode,
+      makeoverCode: extractedCode,
+      code: extractedCode,
+      summary: 'Updated scene script with Local AI.',
+      changes: ['Applied scene updates and verified Manim syntax'],
+    } as unknown as T;
+  }
+
+  throw new Error(`${label} returned malformed JSON that could not be repaired. Try running the prompt again or lowering Temperature in Local AI settings.`);
+}
+
+/**
+ * Cleans markdown python fences and flattens unintended multi-line statements inside def construct(self):
+ * so smaller local LLMs compile cleanly on the single-line Manim Studio compiler.
+ */
+export function normalizeManimScript(rawCode: string): string {
+  let code = rawCode
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+
+  const pyMatch = code.match(/```(?:python|py)?\s*([\s\S]*?)```/i);
+  if (pyMatch && pyMatch[1]) {
+    code = pyMatch[1].trim();
+  }
+
+  if (!code.includes('\n') && code.includes('\\n')) {
+    code = code.replace(/\\n/g, '\n');
+  }
+
+  const lines = code.split(/\r?\n/);
+  const normalized: string[] = [];
+  let buffer = '';
+  let parenBalance = 0;
+
+  const countBalance = (line: string): number => {
+    let delta = 0;
+    let quote: '"' | "'" | null = null;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '\\') {
+        i++;
+        continue;
+      }
+      if (quote) {
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        continue;
+      }
+      if (ch === '#') break;
+      if (ch === '(' || ch === '[' || ch === '{') delta++;
+      else if (ch === ')' || ch === ']' || ch === '}') delta--;
+    }
+    return delta;
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (parenBalance > 0) {
+      buffer = `${buffer} ${trimmed}`.replace(/\s+/g, ' ');
+      parenBalance += countBalance(trimmed);
+      if (parenBalance <= 0) {
+        normalized.push(buffer);
+        buffer = '';
+        parenBalance = 0;
+      }
+      continue;
+    }
+
+    const balance = countBalance(rawLine);
+    if (balance > 0) {
+      buffer = rawLine.replace(/\s+$/, '');
+      parenBalance = balance;
+    } else {
+      normalized.push(rawLine);
+    }
+  }
+  if (buffer) normalized.push(buffer);
+
+  return normalized.join('\n').trim();
+}
+
+function buildDirectChatEndpoint(cfg: LocalAiConfig): {
+  url: string;
+  headers: Record<string, string>;
+  kind: 'ollama' | 'openai';
+} {
+  const baseUrl = normalizeLocalBaseUrl(cfg.baseUrl || DEFAULT_LOCAL_AI_CONFIG.baseUrl);
+  if (cfg.preset === 'ollama') {
+    return {
+      url: `${baseUrl}/api/chat`,
+      headers: { 'Content-Type': 'application/json' },
+      kind: 'ollama',
+    };
+  }
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey?.trim()) {
+    headers.Authorization = `Bearer ${cfg.apiKey.trim()}`;
+  }
+  return {
+    url: `${baseUrl}/v1/chat/completions`,
+    headers,
+    kind: 'openai',
+  };
+}
+
+async function callLocalChatDirect(
+  cfg: LocalAiConfig,
+  messages: ChatMessage[],
+  jsonMode: boolean
+): Promise<string> {
+  const endpoint = buildDirectChatEndpoint(cfg);
+  const body =
+    endpoint.kind === 'ollama'
+      ? {
+          model: cfg.model,
+          messages,
+          stream: false,
+          ...(jsonMode ? { format: 'json' } : {}),
+          options: {
+            temperature: cfg.temperature,
+            num_predict: cfg.maxTokens,
+          },
+        }
+      : {
+          model: cfg.model,
+          messages,
+          temperature: cfg.temperature,
+          max_tokens: cfg.maxTokens,
+          stream: false,
+        };
+
+  const res = await fetch(endpoint.url, {
+    method: 'POST',
+    headers: endpoint.headers,
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Local AI HTTP ${res.status}`);
+  }
+
+  const data = (await res.json()) as {
+    message?: { content?: string };
+    choices?: { message?: { content?: string } }[];
+    error?: { message?: string } | string;
+  };
+  if (data.error) {
+    throw new Error(typeof data.error === 'string' ? data.error : data.error.message || 'Local AI error');
+  }
+  return endpoint.kind === 'ollama'
+    ? data.message?.content ?? ''
+    : data.choices?.[0]?.message?.content ?? '';
+}
+
+async function callLocalChatProxy(
+  cfg: LocalAiConfig,
+  messages: ChatMessage[],
+  jsonMode: boolean
+): Promise<string> {
+  const data = await postJson<{ content?: string }>('/api/local-ai/chat', {
+    baseUrl: cfg.baseUrl,
+    preset: cfg.preset,
+    model: cfg.model,
+    apiKey: cfg.apiKey,
+    temperature: cfg.temperature,
+    maxTokens: cfg.maxTokens,
+    jsonMode,
+    messages,
+  });
+  return data.content ?? '';
+}
+
+async function callLocalChat(
+  cfg: LocalAiConfig,
+  messages: ChatMessage[],
+  jsonMode = true
+): Promise<string> {
+  if (!cfg.model?.trim()) {
+    throw new Error('No Local AI model selected. Click Local AI in the top bar and pick a loaded model.');
+  }
+
+  const route = cfg.connectionRoute;
+  if (route === 'proxy') {
+    return callLocalChatProxy(cfg, messages, jsonMode);
+  }
+
+  if (route === 'direct') {
+    return callLocalChatDirect(cfg, messages, jsonMode);
+  }
+
+  // 'auto': try browser direct first, then proxy if running on loopback host
+  try {
+    return await callLocalChatDirect(cfg, messages, jsonMode);
+  } catch (directErr) {
+    const canTryProxy =
+      isLoopbackUrl(cfg.baseUrl) &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (canTryProxy) {
+      try {
+        return await callLocalChatProxy(cfg, messages, jsonMode);
+      } catch {
+        // fall through with clear guidance
+      }
+    }
+    const hint =
+      cfg.preset === 'ollama'
+        ? 'Start Ollama with OLLAMA_ORIGINS="*" or enable CORS in your local server.'
+        : 'Enable CORS in LM Studio Developer -> Server Settings -> Enable CORS.';
+    const rawMsg = directErr instanceof Error ? directErr.message : 'Connection failed';
+    throw new Error(`Could not reach Local AI at ${cfg.baseUrl} (${rawMsg}). ${hint}`);
+  }
+}
+
+/**
+ * Probes a local AI server (Ollama or OpenAI-compatible LM Studio / llama.cpp) for loaded models.
+ */
+export async function discoverLocalModels(overrideConfig?: LocalAiConfig): Promise<LocalModelDiscoveryResult> {
+  const cfg = overrideConfig ?? loadLocalAiConfig();
+  const baseUrl = normalizeLocalBaseUrl(cfg.baseUrl || DEFAULT_LOCAL_AI_CONFIG.baseUrl);
+  const headers: Record<string, string> = {};
+  if (cfg.apiKey?.trim()) headers.Authorization = `Bearer ${cfg.apiKey.trim()}`;
+
+  const tryDirect = async (): Promise<LocalModelDiscoveryResult | null> => {
+    const found = new Set<string>();
+    let detectedKind: 'ollama' | 'openai' | null = null;
+
+    if (cfg.preset === 'ollama') {
+      try {
+        const r = await fetch(`${baseUrl}/api/tags`, { signal: AbortSignal.timeout(4000) });
+        if (r.ok) {
+          const d = (await r.json()) as { models?: { name?: string; model?: string }[] };
+          if (Array.isArray(d.models)) {
+            detectedKind = 'ollama';
+            d.models.forEach((m) => {
+              if (m.name) found.add(m.name);
+              else if (m.model) found.add(m.model);
+            });
+          }
+        }
+      } catch {
+        // continue to OpenAI probe
+      }
+    }
+
+    try {
+      const r = await fetch(`${baseUrl}/v1/models`, {
+        headers,
+        signal: AbortSignal.timeout(4000),
+      });
+      if (r.ok) {
+        const d = (await r.json()) as { data?: { id?: string }[] };
+        if (Array.isArray(d.data)) {
+          if (!detectedKind) detectedKind = 'openai';
+          d.data.forEach((m) => {
+            if (m.id) found.add(m.id);
+          });
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    if (!detectedKind && cfg.preset !== 'ollama') {
+      try {
+        const r = await fetch(`${baseUrl}/api/tags`, { signal: AbortSignal.timeout(4000) });
+        if (r.ok) {
+          const d = (await r.json()) as { models?: { name?: string; model?: string }[] };
+          if (Array.isArray(d.models)) {
+            detectedKind = 'ollama';
+            d.models.forEach((m) => {
+              if (m.name) found.add(m.name);
+              else if (m.model) found.add(m.model);
+            });
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    if (!detectedKind) return null;
+    const models = Array.from(found);
+    return {
+      ok: true,
+      detectedKind,
+      models,
+      via: 'direct',
+      message:
+        models.length > 0
+          ? `Connected directly (${detectedKind.toUpperCase()}) · ${models.length} model${models.length === 1 ? '' : 's'} ready.`
+          : `Connected directly to ${baseUrl}, but no models are currently loaded.`,
+    };
+  };
+
+  if (cfg.connectionRoute !== 'proxy') {
+    const directRes = await tryDirect();
+    if (directRes) return directRes;
+    if (cfg.connectionRoute === 'direct') {
+      throw new Error(
+        `Direct browser probe to ${baseUrl} failed. Ensure your local server is running with CORS enabled.`
+      );
+    }
+  }
+
+  // Try Express backend loopback proxy
+  const proxyData = await postJson<{ ok: boolean; detectedKind: 'ollama' | 'openai'; models: string[] }>(
+    '/api/local-ai/models',
+    { baseUrl, apiKey: cfg.apiKey }
+  );
+  return {
+    ok: true,
+    detectedKind: proxyData.detectedKind,
+    models: proxyData.models || [],
+    via: 'proxy',
+    message:
+      proxyData.models?.length > 0
+        ? `Connected via PC proxy (${proxyData.detectedKind.toUpperCase()}) · ${proxyData.models.length} model${proxyData.models.length === 1 ? '' : 's'} ready.`
+        : `Connected via PC proxy, but no models are loaded yet.`,
+  };
+}
+
+/**
+ * Compiler-backed self-repair (up to 2 passes) for scripts returned by smaller local models.
+ */
+async function ensureValidManimScriptLocal(
+  rawCode: string,
+  cfg: LocalAiConfig,
+  availableAssets: string[]
+): Promise<string> {
+  let code = normalizeManimScript(rawCode);
+  let check = compileManimScript(code, []);
+  if (check.errors.length === 0) return code;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (check.errors.length === 0) break;
+    try {
+      const repairMessages: ChatMessage[] = [
+        {
+          role: 'system',
+          content: COMPACT_AI_ENGINE_SPEC,
+        },
+        {
+          role: 'user',
+          content: `Fix the compiler errors below in this Manim Studio scene script and return JSON {"fixedCode": "..."}.
+Available Image Assets: ${availableAssets.join(', ')}
+Compiler Errors to Fix:
+${check.errors.slice(0, 8).join('\n')}
+
+Script to fix:
+\`\`\`python
+${code}
+\`\`\`
+
+Rules:
+- Keep every Python statement on ONE single line inside def construct(self):.
+- Only use supported Mobjects and Animations from the system prompt.
+- No loops, no list comprehensions, no def helpers.
+- Return valid JSON with key "fixedCode".`,
+        },
+      ];
+      const repairedRaw = await callLocalChat(cfg, repairMessages, true);
+      const repairedJson = extractJsonFromLlmText<{
+        fixedCode?: string;
+        updatedCode?: string;
+        code?: string;
+      }>(repairedRaw, 'Local AI auto-fix');
+      const candidate = normalizeManimScript(
+        repairedJson.fixedCode || repairedJson.updatedCode || repairedJson.code || ''
+      );
+      if (candidate) {
+        const nextCheck = compileManimScript(candidate, []);
+        if (nextCheck.errors.length <= check.errors.length) {
+          code = candidate;
+          check = nextCheck;
+        }
+      }
+    } catch {
+      break;
+    }
+  }
+
+  return code;
+}
+
+async function runWithProvider<T>(
+  localFn: (cfg: LocalAiConfig) => Promise<T>,
+  geminiFn: () => Promise<T>
+): Promise<T> {
+  const cfg = loadLocalAiConfig();
+  if (cfg.providerMode === 'gemini') {
+    return geminiFn();
+  }
+  if (cfg.providerMode === 'local') {
+    return localFn(cfg);
+  }
+
+  // 'auto': prefer Local AI on PC, fall back cleanly to Gemini when Local AI is not running
+  try {
+    return await localFn(cfg);
+  } catch (localErr) {
+    try {
+      return await geminiFn();
+    } catch {
+      throw localErr;
+    }
+  }
+}
+
+export async function generateStoryboard(params: {
+  topic: string;
+  audience: string;
+  durationSec: number;
+  stylePreset: string;
+}): Promise<StoryboardResponse> {
+  try {
+    return await runWithProvider(
+      async (cfg) => {
+        const sceneCount = Math.max(3, Math.min(6, Math.round((params.durationSec || 45) / 10)));
+        const systemPrompt = `${
+          cfg.attachCapabilitiesContext ? `${COMPACT_AI_ENGINE_SPEC}\n\n` : ''
+        }You are a senior motion graphics director for Manim Studio. Output ONLY strict JSON with no markdown or commentary.`;
+
+        const userPrompt = `Create a ${sceneCount}-scene visual explainer video storyboard for: "${params.topic}".
+Target audience: ${params.audience}.
+Total duration: ~${params.durationSec} seconds.
+Visual aesthetic preset: ${params.stylePreset}.
+
+Return ONLY valid JSON matching this exact shape:
+{
+  "projectTitle": "3-6 word title",
+  "narrativeArc": "One sentence story arc",
+  "scenes": [
+    {
+      "title": "Short scene title",
+      "visualMetaphor": "Concrete layout using Manim Studio objects like StickFigure, CharacterAvatar, Model3D, StatCard, BarChart, WorldMap, DataFlow, ProgressRing, FunctionGraph",
+      "narration": "15-28 word crisp voiceover script",
+      "durationSec": 8,
+      "transition": "fade",
+      "keyElements": ["KineticTitle", "Model3D", "StatCard"]
+    }
+  ]
+}
+Supported transitions: "fade", "zoom", "pan", "wipe", "blur".`;
+
+        const raw = await callLocalChat(
+          cfg,
+          [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          true
+        );
+        const parsed = extractJsonFromLlmText<Partial<StoryboardResponse>>(raw, 'Local Storyboard');
+        if (!Array.isArray(parsed.scenes) || parsed.scenes.length === 0) {
+          throw new Error('Local AI returned no storyboard scenes.');
+        }
+        return {
+          projectTitle: String(parsed.projectTitle ?? 'Untitled Explainer'),
+          narrativeArc: String(parsed.narrativeArc ?? ''),
+          scenes: parsed.scenes,
+          engineUsed: `Local (${cfg.model})`,
+        };
+      },
+      async () => {
+        const data = await postJson<Partial<StoryboardResponse>>('/api/ai/storyboard', params);
+        if (!Array.isArray(data.scenes) || data.scenes.length === 0) {
+          throw new Error('Storyboard response did not include any scenes. Please try again.');
+        }
+        return {
+          projectTitle: String(data.projectTitle ?? 'Untitled Explainer'),
+          narrativeArc: String(data.narrativeArc ?? ''),
+          scenes: data.scenes,
+          engineUsed: 'Cloud Gemini',
+        };
+      }
+    );
+  } catch (err) {
+    const cfg = loadLocalAiConfig();
+    if (cfg.providerMode === 'auto') {
+      const cleanWords = params.topic
+        .replace(/[^a-zA-Z0-9\s]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      const shortTitle = cleanWords.slice(0, 4).join(' ') || 'Visual Explainer';
+      return {
+        projectTitle: shortTitle,
+        narrativeArc: `A 3-part visual breakdown of ${params.topic} tailored for ${params.audience}.`,
+        engineUsed: 'Offline Smart Synthesizer',
+        scenes: [
+          {
+            title: 'Core Concept & Hook',
+            visualMetaphor: `KineticTitle header introducing ${shortTitle}, CharacterAvatar presenter on the left, rotating 3D model centerpiece, and two StatCards on the right.`,
+            narration: `Welcome! Let's break down ${params.topic} step by step using clear visual intuition and real-time motion.`,
+            durationSec: 9,
+            transition: 'fade',
+            keyElements: ['KineticTitle', 'CharacterAvatar', 'Model3D', 'StatCard'],
+          },
+          {
+            title: 'System Architecture Flow',
+            visualMetaphor: `End-to-end architecture pipeline showing a client DeviceMockup streaming data into a ServerCluster and updating a live BarChart.`,
+            narration: `Under the hood, each signal flows through the core pipeline and transforms raw inputs into structured, measurable performance.`,
+            durationSec: 10,
+            transition: 'zoom',
+            keyElements: ['DeviceMockup', 'ServerCluster', 'DataFlow', 'BarChart'],
+          },
+          {
+            title: 'Global Impact & Summary',
+            visualMetaphor: `Global WorldMap routing across SFO, NYC, LON, and TYO paired with a 99% ProgressRing and celebratory particle burst.`,
+            narration: `Putting all of these pieces together delivers global scale, high reliability, and immediate visual clarity.`,
+            durationSec: 9,
+            transition: 'pan',
+            keyElements: ['WorldMap', 'ProgressRing', 'StatCard'],
+          },
+        ],
+      };
+    }
+    throw err;
+  }
+}
+
+export async function generateScenesFromStoryboard(params: {
+  projectTitle: string;
+  stylePreset: string;
+  availableAssets: string[];
+  scenes: StoryboardSceneDraft[];
+}): Promise<{ scenes: GeneratedScenePayload[]; engineUsed?: string }> {
+  try {
+    return await runWithProvider(
+      async (cfg) => {
+        const results: GeneratedScenePayload[] = [];
+        // Generate scene-by-scene so local LLMs stay well within context & never truncate long multi-scene JSON
+        for (let i = 0; i < params.scenes.length; i++) {
+          const sc = params.scenes[i];
+          const classBase =
+            sc.title
+              .replace(/[^a-zA-Z0-9]+/g, ' ')
+              .trim()
+              .split(/\s+/)
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+              .join('') || `Scene${i + 1}`;
+
+          const raw = await callLocalChat(
+            cfg,
+            [
+              {
+                role: 'system',
+                content: cfg.attachCapabilitiesContext
+                  ? COMPACT_AI_ENGINE_SPEC
+                  : 'Write valid single-line Manim Studio Python scripts.',
+              },
+              {
+                role: 'user',
+                content: `Write ONE complete Manim Studio scene script for Scene ${i + 1} of "${params.projectTitle}".
+Scene Title: "${sc.title}"
+Visual Plan: ${sc.visualMetaphor}
+Target Duration: ${sc.durationSec}s
+Style Preset: ${params.stylePreset}
+Key Elements: ${sc.keyElements.join(', ')}
+Available Image Assets: ${params.availableAssets.join(', ')}
+
+Requirements:
+- Class name: class ${classBase}(Scene):
+- Keep EVERY statement on a SINGLE line (no multi-line calls, no for loops).
+- Keep all coordinates cleanly inside x in [-6.0, 6.0], y in [-3.2, 3.2] with zero text overlap.
+- Prefer modern visual cards (KineticTitle, StatCard, BarChart, Model3D, StickFigure, CharacterAvatar, WorldMap, DataFlow, ProgressRing, ParticleBurst) where fitting.
+
+Return ONLY valid JSON:
+{
+  "title": "${sc.title}",
+  "code": "from manim import *\\n\\nclass ${classBase}(Scene):\\n    def construct(self):\\n        ...",
+  "narration": ${JSON.stringify(sc.narration)},
+  "transition": ${JSON.stringify(sc.transition)}
+}`,
+              },
+            ],
+            true
+          );
+
+          const parsed = extractJsonFromLlmText<Partial<GeneratedScenePayload>>(
+            raw,
+            `Local Scene ${i + 1}`
+          );
+          const verifiedCode = await ensureValidManimScriptLocal(
+            String(parsed.code ?? ''),
+            cfg,
+            params.availableAssets
+          );
+          results.push({
+            title: String(parsed.title ?? sc.title),
+            code: verifiedCode,
+            narration: String(parsed.narration ?? sc.narration),
+            transition: String(parsed.transition ?? sc.transition),
+          });
+        }
+        return { scenes: results, engineUsed: `Local (${cfg.model})` };
+      },
+      async () => {
+        const data = await postJson<{ scenes?: GeneratedScenePayload[] }>(
+          '/api/ai/generate-scenes',
+          params
+        );
+        if (!Array.isArray(data.scenes) || data.scenes.length === 0) {
+          throw new Error('Scene generator did not return any scripts. Please try again.');
+        }
+        return { scenes: data.scenes, engineUsed: 'Cloud Gemini' };
+      }
+    );
+  } catch (err) {
+    const cfg = loadLocalAiConfig();
+    if (cfg.providerMode === 'auto') {
+      const synthesized: GeneratedScenePayload[] = params.scenes.map((sc) => {
+        const offline = synthesizeOfflineSceneFromPrompt({
+          prompt: `${sc.title}: ${sc.visualMetaphor}`,
+          durationSec: sc.durationSec,
+          preferredElements: sc.keyElements,
+        });
+        return {
+          title: sc.title,
+          code: offline.code,
+          narration: sc.narration || offline.narration,
+          transition: sc.transition || 'fade',
+        };
+      });
+      return {
+        scenes: synthesized,
+        engineUsed: 'Offline Smart Synthesizer',
+      };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Built-in Offline Scene Synthesizer:
+ * Generates a rich, 100% syntax-verified Manim Studio scene tailored to the user's prompt and selected blocks
+ * when running in Auto mode and neither Local AI nor Cloud Gemini is currently reachable.
+ */
+export function synthesizeOfflineSceneFromPrompt(params: {
+  prompt: string;
+  durationSec?: number;
+  preferredElements?: string[];
+}): DirectSceneFromPromptResponse {
+  const rawPrompt = params.prompt.trim() || 'Visual System Breakdown';
+  const lower = rawPrompt.toLowerCase();
+  const preferred = (params.preferredElements ?? []).join(' ').toLowerCase();
+
+  const words = rawPrompt
+    .replace(/[^a-zA-Z0-9\s]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const shortHeadline = words.slice(0, 4).join(' ').toUpperCase() || 'VISUAL EXPLAINER';
+  const shortTitle = words.slice(0, 4).join(' ') || 'Visual Explainer';
+  const className =
+    words
+      .slice(0, 3)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join('')
+      .replace(/[^a-zA-Z0-9]/g, '') || 'PromptScene';
+
+  const wantsMath =
+    lower.includes('fourier') ||
+    lower.includes('wave') ||
+    lower.includes('sine') ||
+    lower.includes('function') ||
+    lower.includes('math') ||
+    lower.includes('calculus') ||
+    preferred.includes('functiongraph');
+
+  const wantsWorld =
+    lower.includes('world') ||
+    lower.includes('global') ||
+    lower.includes('network') ||
+    lower.includes('map') ||
+    preferred.includes('worldmap');
+
+  const wantsDialogue =
+    lower.includes('dialogue') ||
+    lower.includes('conversation') ||
+    lower.includes('two character') ||
+    lower.includes('compare') ||
+    preferred.includes('comparecard');
+
+  const wantsServer =
+    lower.includes('server') ||
+    lower.includes('api') ||
+    lower.includes('pipeline') ||
+    lower.includes('cluster') ||
+    lower.includes('chart') ||
+    preferred.includes('servercluster') ||
+    preferred.includes('barchart');
+
+  let code = '';
+  let narration = '';
+
+  if (wantsMath) {
+    code = `from manim import *
+
+class ${className}(Scene):
+    def construct(self):
+        title = KineticTitle("${shortHeadline}", subtitle="${rawPrompt.slice(0, 58).replace(/"/g, "'")}", color=GOLD, font_size=44).to_edge(UP, buff=0.45)
+        plane = NumberPlane(x_range=[-5, 5, 1], y_range=[-2, 2, 1], color=BLUE_E).shift(DOWN * 0.25)
+        wave = FunctionGraph(lambda x: np.sin(x) + 0.35 * np.sin(3 * x), x_range=[-4.5, 4.5], color=YELLOW).shift(DOWN * 0.25)
+        host = CharacterAvatar(action="present", expression="talking", facing="right", accessory="glasses", speech="Notice how harmonics combine!", label="PROFESSOR", color=TEAL, scale=0.9).shift(LEFT * 4.6 + DOWN * 0.65)
+        eq = MathTex("f(x) = \\\\sin(x) + 0.35\\\\sin(3x)", color=TEAL, font_size=36).to_edge(DOWN, buff=0.45)
+        self.play(PopIn(title), Create(plane), run_time=1.0)
+        self.play(SlideIn(host, direction=LEFT), Create(wave), run_time=1.2)
+        self.play(Write(eq), ParticleBurst(ORIGIN, color=GOLD), run_time=1.1)
+        self.play(Indicate(eq, color=YELLOW), run_time=0.9)
+        self.wait(1.5)`;
+    narration = `Here we visualize ${shortTitle} on a coordinate plane, showing how fundamental frequencies combine into a unified waveform.`;
+  } else if (wantsWorld) {
+    code = `from manim import *
+
+class ${className}(Scene):
+    def construct(self):
+        title = KineticTitle("${shortHeadline}", subtitle="${rawPrompt.slice(0, 58).replace(/"/g, "'")}", color=BLUE, font_size=44).to_edge(UP, buff=0.45)
+        world = WorldMap(routes=[("SFO", "NYC"), ("NYC", "LON"), ("LON", "TYO")], label="GLOBAL ROUTING", color=BLUE, width=7.6, height=3.8).shift(LEFT * 1.4 + DOWN * 0.35)
+        ring = ProgressRing(0.99, label="UPTIME SLA", color=GREEN, radius=1.15).shift(RIGHT * 4.3 + UP * 0.65)
+        stat = StatCard("14ms", "EDGE LATENCY", delta="-42%", color=TEAL, width=3.2, height=1.55).shift(RIGHT * 4.3 + DOWN * 1.35)
+        self.play(PopIn(title), PopIn(world), run_time=1.1)
+        self.play(Create(ring), PopIn(stat), run_time=1.1)
+        self.play(ParticleBurst(world.get_center(), color=BLUE), Circumscribe(stat, color=TEAL), run_time=1.1)
+        self.wait(1.5)`;
+    narration = `Across our global network from San Francisco to London and Tokyo, edge routing maintains 99 percent uptime with ultra-low latency.`;
+  } else if (wantsDialogue) {
+    code = `from manim import *
+
+class ${className}(Scene):
+    def construct(self):
+        title = KineticTitle("${shortHeadline}", subtitle="${rawPrompt.slice(0, 58).replace(/"/g, "'")}", color=TEAL, font_size=44).to_edge(UP, buff=0.45)
+        host1 = StickFigure(action="wave", expression="happy", facing="right", speech="How fast can we ship this?", label="CREATOR", color=BLUE, scale=0.95).shift(LEFT * 4.6 + DOWN * 0.5)
+        cmp = CompareCard("4 Hours", "Manual keyframing", "30 Seconds", "Automated Studio", color=GREEN, width=5.8, height=2.9).shift(DOWN * 0.35)
+        host2 = CharacterAvatar(action="celebrate", expression="excited", facing="left", accessory="headset", speech="Instant 60fps scenes!", label="DIRECTOR", color=PURPLE, scale=0.95).shift(RIGHT * 4.6 + DOWN * 0.5)
+        self.play(PopIn(title), SlideIn(host1, direction=LEFT), SlideIn(host2, direction=RIGHT), run_time=1.0)
+        self.play(PopIn(cmp), Confetti(ORIGIN), run_time=1.1)
+        self.play(CameraFocus(cmp, zoom=1.2), Indicate(cmp, color=GREEN), run_time=1.0)
+        self.play(CameraReset(), run_time=0.7)
+        self.wait(1.5)`;
+    narration = `Instead of spending hours keyframing by hand, our automated studio builds and animates the entire comparison in seconds.`;
+  } else if (wantsServer) {
+    code = `from manim import *
+
+class ${className}(Scene):
+    def construct(self):
+        header = KineticTitle("${shortHeadline}", subtitle="${rawPrompt.slice(0, 58).replace(/"/g, "'")}", color=TEAL, font_size=44).to_edge(UP, buff=0.45)
+        client = DeviceMockup("laptop", label="CLIENT", color=BLUE, width=3.3, height=2.15).shift(LEFT * 4.3 + DOWN * 0.25)
+        cluster = ServerCluster("ENGINE CLUSTER", nodes=3, color=PURPLE, width=2.9, height=2.65).shift(DOWN * 0.25)
+        chart = BarChart([32, 68, 94, 128], labels=["Q1", "Q2", "Q3", "Q4"], color=GREEN, width=3.5, height=2.45).shift(RIGHT * 4.2 + DOWN * 0.25)
+        req = DataFlow(client.get_right(), cluster.get_left(), label="1. STREAM", color=YELLOW, curve=0.14)
+        out = DataFlow(cluster.get_right(), chart.get_left(), label="2. METRICS", color=TEAL, curve=-0.14)
+        self.play(PopIn(header), SlideIn(client, direction=LEFT), run_time=1.0)
+        self.play(Create(req), PopIn(cluster), run_time=1.1)
+        self.play(Create(out), BounceIn(chart), run_time=1.1)
+        self.play(Circumscribe(chart, color=GREEN), Pulse(cluster), run_time=1.0)
+        self.wait(1.5)`;
+    narration = `Requests stream from the client device into the processing cluster, driving real-time telemetry and throughput gains across every quarter.`;
+  } else {
+    const modelName = lower.includes('globe')
+      ? 'globe'
+      : lower.includes('rocket')
+        ? 'rocket'
+        : lower.includes('dna')
+          ? 'dna'
+          : lower.includes('laptop')
+            ? 'laptop'
+            : 'robot';
+    code = `from manim import *
+
+class ${className}(Scene):
+    def construct(self):
+        title = KineticTitle("${shortHeadline}", subtitle="${rawPrompt.slice(0, 58).replace(/"/g, "'")}", color=BLUE, font_size=44).to_edge(UP, buff=0.45)
+        host = CharacterAvatar(action="present", expression="talking", facing="right", accessory="headset", speech="Let's explore how this works!", label="DIRECTOR", color=TEAL, scale=0.95).shift(LEFT * 4.2 + DOWN * 0.45)
+        core = Model3D("${modelName}", label="${shortHeadline.slice(0, 16)}", color=BLUE, size=3.1, orbit_speed=0.8).shift(DOWN * 0.25)
+        stat1 = StatCard("100%", "LOCAL READY", delta="Zero Setup", color=GREEN, width=3.2, height=1.55).shift(RIGHT * 4.1 + UP * 0.6)
+        stat2 = StatCard("60 FPS", "REALTIME 3D", delta="WebGL + 2D", color=GOLD, width=3.2, height=1.55).shift(RIGHT * 4.1 + DOWN * 1.2)
+        flow = DataFlow(host.get_right(), core.get_left(), label="LIVE SIGNAL", color=YELLOW, curve=0.14)
+        self.play(PopIn(title), SlideIn(host, direction=LEFT), run_time=1.0)
+        self.play(ZoomIn(core), Create(flow), run_time=1.1)
+        self.play(LaggedStart(PopIn(stat1), PopIn(stat2), lag_ratio=0.25), ParticleBurst(core.get_center(), color=BLUE), run_time=1.1)
+        self.play(CameraFocus(core, zoom=1.22), Indicate(stat1, color=GREEN), run_time=1.0)
+        self.play(CameraReset(), run_time=0.7)
+        self.wait(1.5)`;
+    narration = `Welcome to our visual breakdown of ${shortTitle}, combining interactive 3D models, animated character presenters, and real-time motion telemetry.`;
+  }
+
+  return {
+    title: shortTitle,
+    code,
+    narration,
+    transition: 'fade',
+    summary: 'Generated full scene & verified Manim script (Offline Smart Synthesizer)',
+    engineUsed: 'Offline Smart Synthesizer',
+  };
+}
+
+export interface DirectSceneFromPromptResponse {
+  title: string;
+  code: string;
+  narration: string;
+  transition: string;
+  summary: string;
+  engineUsed?: string;
+}
+
+export async function generateSceneFromPrompt(params: {
+  prompt: string;
+  durationSec?: number;
+  stylePreset: string;
+  availableAssets: string[];
+  preferredElements?: string[];
+}): Promise<DirectSceneFromPromptResponse> {
+  const durationSec = Math.max(5, Math.min(25, Number(params.durationSec) || 10));
+  const preferredHint =
+    params.preferredElements && params.preferredElements.length > 0
+      ? `\nMust include these visual elements: ${params.preferredElements.join(', ')}.`
+      : '';
+
+  try {
+    return await runWithProvider(
+      async (cfg) => {
+        const raw = await callLocalChat(
+          cfg,
+          [
+            {
+              role: 'system',
+              content: COMPACT_AI_ENGINE_SPEC,
+            },
+            {
+              role: 'user',
+              content: `Write ONE complete, rich, broadcast-quality Manim Studio Python scene from scratch for this prompt:
+Prompt: "${params.prompt}"
+Target Duration: ~${durationSec} seconds
+Style Preset: ${params.stylePreset}
+Available Image Assets: ${params.availableAssets.join(', ')}${preferredHint}
+
+Follow the Golden Layout Zones and Golden Few-Shot Recipes from the system prompt:
+- Top Header Zone: KineticTitle("...", subtitle="...", color=BLUE).to_edge(UP, buff=0.45)
+- Center Stage Zone: Combine 2-4 visual elements spaced cleanly across LEFT * 4.0, ORIGIN, RIGHT * 4.0 (such as CharacterAvatar, StickFigure, Model3D, StatCard, BarChart, WorldMap, ServerCluster, DeviceMockup, DataFlow, ProgressRing, FunctionGraph, CompareCard, or MilestoneTimeline).
+- Keep EVERY statement on a SINGLE line inside def construct(self):.
+- Include smooth entrance animations (PopIn, SlideIn, ZoomIn, LaggedStart), emphasis (ParticleBurst, CameraFocus, Indicate, Circumscribe), and self.wait(...).
+
+Return ONLY valid JSON:
+{
+  "title": "Short 2-4 word scene title",
+  "code": "from manim import *\\n\\nclass CustomScene(Scene):\\n    def construct(self):\\n        ...",
+  "narration": "Crisp 18-30 word spoken voiceover narration matching the visuals",
+  "transition": "fade",
+  "summary": "1-sentence description of the generated scene"
+}`,
+            },
+          ],
+          true
+        );
+
+        const parsed = extractJsonFromLlmText<
+          Partial<DirectSceneFromPromptResponse> & { updatedCode?: string }
+        >(raw, 'Local Prompt-to-Scene Generator');
+        const rawCode = String(parsed.code || parsed.updatedCode || '').trim();
+        if (!rawCode) {
+          throw new Error('Local AI did not return scene code. Please try again.');
+        }
+        const verifiedCode = await ensureValidManimScriptLocal(
+          rawCode,
+          cfg,
+          params.availableAssets
+        );
+        return {
+          title: String(parsed.title || 'AI Generated Scene').trim(),
+          code: verifiedCode,
+          narration: String(
+            parsed.narration ||
+              'Here is a visual breakdown of the core architecture and how each component interacts in real time.'
+          ).trim(),
+          transition: String(parsed.transition || 'fade').trim(),
+          summary: String(parsed.summary || 'Generated full scene & code from your prompt.').trim(),
+          engineUsed: `Local (${cfg.model})`,
+        };
+      },
+      async () => {
+        const commandPrompt = `Write a brand new, complete Manim Studio scene from scratch for this prompt (${durationSec}s target duration): ${params.prompt}.${preferredHint} Replace the entire scene with a rich layout using KineticTitle at the top, spaced center stage visuals (such as Model3D, CharacterAvatar, StatCard, BarChart, DataFlow, or FunctionGraph), and smooth animations.`;
+        const data = await postJson<Partial<AiCommandResponse>>('/api/ai/command', {
+          command: commandPrompt,
+          code: 'from manim import *\n\nclass PromptScene(Scene):\n    def construct(self):\n        pass',
+          errors: [],
+          stylePreset: params.stylePreset,
+          availableAssets: params.availableAssets,
+        });
+        if (typeof data.updatedCode !== 'string' || !data.updatedCode.trim()) {
+          throw new Error('Scene generator did not return code. Please try again.');
+        }
+        return {
+          title: params.prompt.slice(0, 32).trim() || 'AI Scene',
+          code: normalizeManimScript(data.updatedCode),
+          narration: data.summary || '',
+          transition: 'fade',
+          summary: String(data.summary ?? 'Generated scene from prompt'),
+          engineUsed: 'Cloud Gemini',
+        };
+      }
+    );
+  } catch (err) {
+    const cfg = loadLocalAiConfig();
+    if (cfg.providerMode === 'auto') {
+      return synthesizeOfflineSceneFromPrompt(params);
+    }
+    throw err;
+  }
+}
+
+export async function runAiCommand(params: {
+  command: string;
+  code: string;
+  errors: string[];
+  stylePreset: string;
+  availableAssets: string[];
+}): Promise<AiCommandResponse> {
+  return runWithProvider(
+    async (cfg) => {
+      const raw = await callLocalChat(
+        cfg,
+        [
+          {
+            role: 'system',
+            content: cfg.attachCapabilitiesContext
+              ? COMPACT_AI_ENGINE_SPEC
+              : 'Modify Manim Studio Python scripts cleanly using single-line statements only.',
+          },
+          {
+            role: 'user',
+            content: `User Command: "${params.command}"
+Active Style Preset: ${params.stylePreset}
+Available Image Assets: ${params.availableAssets.join(', ')}
+${params.errors.length > 0 ? `Compiler Errors to fix:\n${params.errors.join('\n')}\n` : ''}
+Current Script:
+\`\`\`python
+${params.code}
+\`\`\`
+
+Apply the user's request and keep every statement on a single line.
+Return ONLY valid JSON:
+{
+  "updatedCode": "complete runnable script string",
+  "summary": "short 1-sentence summary of change",
+  "changes": ["bullet 1", "bullet 2"]
+}`,
+          },
+        ],
+        true
+      );
+      const parsed = extractJsonFromLlmText<Partial<AiCommandResponse>>(raw, 'Local AI Command');
+      if (typeof parsed.updatedCode !== 'string' || !parsed.updatedCode.trim()) {
+        throw new Error('Local AI did not return updated scene code.');
+      }
+      const verifiedCode = await ensureValidManimScriptLocal(
+        parsed.updatedCode,
+        cfg,
+        params.availableAssets
+      );
+      return {
+        updatedCode: verifiedCode,
+        summary: String(parsed.summary ?? 'Updated scene script with Local AI'),
+        changes: Array.isArray(parsed.changes) ? parsed.changes.map(String) : [],
+        engineUsed: `Local (${cfg.model})`,
+      };
+    },
+    async () => {
+      const data = await postJson<Partial<AiCommandResponse>>('/api/ai/command', params);
+      if (typeof data.updatedCode !== 'string' || !data.updatedCode.trim()) {
+        throw new Error('AI command did not return updated scene code. Please try again.');
+      }
+      return {
+        updatedCode: data.updatedCode,
+        summary: String(data.summary ?? 'Updated scene script'),
+        changes: Array.isArray(data.changes) ? data.changes.map(String) : [],
+        engineUsed: 'Cloud Gemini',
+      };
+    }
+  );
+}
+
+export async function runQualityAudit(params: {
+  code: string;
+  sceneTitle: string;
+  duration: number;
+  stylePreset: string;
+  focusArea?: string;
+}): Promise<QualityAuditResponse> {
+  return runWithProvider(
+    async (cfg) => {
+      const raw = await callLocalChat(
+        cfg,
+        [
+          {
+            role: 'system',
+            content: cfg.attachCapabilitiesContext
+              ? COMPACT_AI_ENGINE_SPEC
+              : 'Audit Manim Studio scenes and produce a polished single-line makeover script.',
+          },
+          {
+            role: 'user',
+            content: `Audit this Manim Studio scene and produce a structured scorecard plus a cinematic makeover script.
+Scene Title: "${params.sceneTitle}"
+Duration: ${params.duration.toFixed(1)}s
+Style Preset: ${params.stylePreset}
+Focus Area: ${params.focusArea || 'full'}
+
+Current Script:
+\`\`\`python
+${params.code}
+\`\`\`
+
+Return ONLY valid JSON:
+{
+  "overallScore": 78,
+  "headline": "One-sentence assessment",
+  "checks": [
+    {
+      "category": "Composition",
+      "status": "strong",
+      "finding": "Observation",
+      "recommendation": "Action applied"
+    }
+  ],
+  "makeoverSummary": "Summary of improvements",
+  "makeoverCode": "Complete upgraded single-line Manim Python script"
+}
+Status must be one of "strong", "warning", "issue".`,
+          },
+        ],
+        true
+      );
+      const parsed = extractJsonFromLlmText<Partial<QualityAuditResponse>>(raw, 'Local Quality Audit');
+      const rawMakeover =
+        typeof parsed.makeoverCode === 'string' && parsed.makeoverCode.trim()
+          ? parsed.makeoverCode
+          : params.code;
+      const verifiedCode = await ensureValidManimScriptLocal(rawMakeover, cfg, []);
+      return {
+        overallScore: typeof parsed.overallScore === 'number' ? parsed.overallScore : 80,
+        headline: String(parsed.headline ?? 'Scene quality audit completed by Local AI.'),
+        checks: Array.isArray(parsed.checks) ? parsed.checks : [],
+        makeoverSummary: String(
+          parsed.makeoverSummary ?? 'Refined composition, hierarchy, and motion polish.'
+        ),
+        makeoverCode: verifiedCode,
+        engineUsed: `Local (${cfg.model})`,
+      };
+    },
+    async () => {
+      const data = await postJson<Partial<QualityAuditResponse>>('/api/ai/quality-audit', params);
+      const checks = Array.isArray(data.checks) ? data.checks : [];
+      if (checks.length === 0 && typeof data.makeoverCode !== 'string') {
+        throw new Error('Quality audit returned an incomplete report. Please try again.');
+      }
+      return {
+        overallScore: typeof data.overallScore === 'number' ? data.overallScore : 75,
+        headline: String(data.headline ?? 'Scene quality audit completed.'),
+        checks,
+        makeoverSummary: String(
+          data.makeoverSummary ?? 'Refined composition, typography, and motion pacing.'
+        ),
+        makeoverCode: typeof data.makeoverCode === 'string' ? data.makeoverCode : params.code,
+        engineUsed: 'Cloud Gemini',
+      };
+    }
+  );
+}
+
+/**
+ * Writes natural spoken voiceover narration scripts synced to each scene's Manim script and duration.
+ */
+export async function generateSceneNarrations(params: {
+  stylePreset: string;
+  tone?: string;
+  scenes: { id: string; title: string; durationSec: number; code: string }[];
+}): Promise<{ narrations: SceneNarrationItem[]; engineUsed?: string }> {
+  return runWithProvider(
+    async (cfg) => {
+      const raw = await callLocalChat(
+        cfg,
+        [
+          {
+            role: 'system',
+            content:
+              'You are a documentary scriptwriter. Write concise, engaging spoken voiceover lines synced to scene visuals. Output ONLY valid JSON.',
+          },
+          {
+            role: 'user',
+            content: `Write spoken voiceover scripts for these Manim Studio scenes (~2.3 words per second of duration).
+Tone: ${params.tone || 'Warm, confident explainer'}.
+Style Preset: ${params.stylePreset}.
+
+Scenes:
+${JSON.stringify(
+  params.scenes.map((s) => ({
+    id: s.id,
+    title: s.title,
+    durationSec: s.durationSec,
+    codeSnippet: s.code.slice(0, 750),
+  })),
+  null,
+  2
+)}
+
+Return ONLY valid JSON:
+{
+  "narrations": [
+    { "id": "scene-id", "narration": "Crisp spoken script..." }
+  ]
+}`,
+          },
+        ],
+        true
+      );
+      const parsed = extractJsonFromLlmText<{ narrations?: SceneNarrationItem[] }>(
+        raw,
+        'Local Narration Writer'
+      );
+      if (!Array.isArray(parsed.narrations) || parsed.narrations.length === 0) {
+        throw new Error('Local AI did not return narration lines.');
+      }
+      return {
+        narrations: parsed.narrations.map((n) => ({
+          id: String(n.id),
+          narration: String(n.narration ?? '').trim(),
+        })),
+        engineUsed: `Local (${cfg.model})`,
+      };
+    },
+    async () => {
+      const data = await postJson<{ narrations?: SceneNarrationItem[] }>('/api/ai/narrate', params);
+      if (!Array.isArray(data.narrations) || data.narrations.length === 0) {
+        throw new Error('Narration writer did not return any scripts.');
+      }
+      return { narrations: data.narrations, engineUsed: 'Cloud Gemini' };
+    }
+  );
+}
+
+async function callLocalTtsDirect(
+  cfg: LocalAiConfig,
+  text: string,
+  voiceOverride?: string
+): Promise<VoiceoverResponse> {
+  const ttsBaseUrl = normalizeLocalBaseUrl(cfg.ttsBaseUrl || DEFAULT_LOCAL_AI_CONFIG.ttsBaseUrl);
+  const voice = voiceOverride || cfg.ttsVoice || 'af_bella';
+  const r = await fetch(`${ttsBaseUrl}/v1/audio/speech`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: cfg.ttsModel || 'kokoro',
+      input: text,
+      voice,
+      response_format: 'mp3',
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!r.ok) {
+    const errText = await r.text().catch(() => '');
+    throw new Error(errText || `Local TTS failed (${r.status})`);
+  }
+  const mimeType = r.headers.get('content-type') || 'audio/mpeg';
+  const buf = await r.arrayBuffer();
+  return {
+    mimeType,
+    base64Audio: arrayBufferToBase64(buf),
+    voiceName: voice,
+    engineUsed: `Local TTS (${cfg.ttsModel})`,
+  };
+}
+
+async function callLocalTts(cfg: LocalAiConfig, text: string, voiceOverride?: string): Promise<VoiceoverResponse> {
+  const voice = voiceOverride || cfg.ttsVoice || 'af_bella';
+  if (cfg.connectionRoute === 'proxy') {
+    const data = await postJson<VoiceoverResponse>('/api/local-ai/audio/speech', {
+      ttsBaseUrl: cfg.ttsBaseUrl,
+      model: cfg.ttsModel,
+      voice,
+      text,
+    });
+    return { ...data, engineUsed: `Local TTS (${cfg.ttsModel})` };
+  }
+
+  try {
+    return await callLocalTtsDirect(cfg, text, voice);
+  } catch (err) {
+    const canTryProxy =
+      isLoopbackUrl(cfg.ttsBaseUrl) &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (canTryProxy && cfg.connectionRoute === 'auto') {
+      const data = await postJson<VoiceoverResponse>('/api/local-ai/audio/speech', {
+        ttsBaseUrl: cfg.ttsBaseUrl,
+        model: cfg.ttsModel,
+        voice,
+        text,
+      });
+      return { ...data, engineUsed: `Local TTS (${cfg.ttsModel})` };
+    }
+    throw err;
+  }
+}
+
+export async function synthesizeVoiceover(params: {
+  text: string;
+  voiceName: string;
+  style: string;
+}): Promise<VoiceoverResponse> {
+  const cfg = loadLocalAiConfig();
+
+  if (cfg.audioMode === 'browser-free') {
+    throw new Error(
+      'Audio mode is set to Browser Free Only. Use Free Browser Narrator, or switch Audio Mode in Local AI settings.'
+    );
+  }
+
+  if (cfg.audioMode === 'local-tts') {
+    return callLocalTts(cfg, params.text);
+  }
+
+  if (cfg.audioMode === 'auto' && cfg.ttsBaseUrl) {
+    try {
+      return await callLocalTts(cfg, params.text);
+    } catch (localErr) {
+      try {
+        const data = await postJson<Partial<VoiceoverResponse>>('/api/ai/voiceover', params);
+        if (typeof data.base64Audio === 'string' && data.base64Audio) {
+          return {
+            mimeType: String(data.mimeType ?? 'audio/wav'),
+            base64Audio: data.base64Audio,
+            voiceName: String(data.voiceName ?? params.voiceName),
+            engineUsed: 'Cloud Gemini TTS',
+          };
+        }
+      } catch {
+        // throw original local TTS error if Gemini is also unconfigured
+      }
+      throw localErr;
+    }
+  }
+
+  const data = await postJson<Partial<VoiceoverResponse>>('/api/ai/voiceover', params);
+  if (typeof data.base64Audio !== 'string' || !data.base64Audio) {
+    throw new Error('Voiceover service returned no audio data.');
+  }
+  return {
+    mimeType: String(data.mimeType ?? 'audio/wav'),
+    base64Audio: data.base64Audio,
+    voiceName: String(data.voiceName ?? params.voiceName),
+    engineUsed: 'Cloud Gemini TTS',
+  };
+}
+
+export async function testLocalTtsConnection(cfg: LocalAiConfig): Promise<VoiceoverResponse> {
+  return callLocalTts(cfg, 'Local audio engine connected cleanly to Manim Studio.', cfg.ttsVoice);
+}
+
+export interface DetectedPcServer {
+  preset: 'ollama' | 'lmstudio' | 'llamacpp';
+  label: string;
+  baseUrl: string;
+  models: string[];
+  via: 'proxy' | 'direct';
+}
+
+export interface PcAutoDetectResult {
+  servers: DetectedPcServer[];
+  activeTts: {
+    id: string;
+    label: string;
+    url: string;
+    model: string;
+    voice: string;
+  } | null;
+}
+
+export async function autoDetectPcAiServers(): Promise<PcAutoDetectResult> {
+  const servers: DetectedPcServer[] = [];
+  let activeTts: PcAutoDetectResult['activeTts'] = null;
+  const isLocalHostOrigin =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  // 1. If running on local PC server (.bat / .exe), query /api/local-ai/status (zero CORS needed!)
+  if (isLocalHostOrigin) {
+    try {
+      const r = await fetch('/api/local-ai/status', { signal: AbortSignal.timeout(4500) });
+      if (r.ok) {
+        const d = (await r.json()) as {
+          servers?: Omit<DetectedPcServer, 'via'>[];
+          activeTts?: PcAutoDetectResult['activeTts'];
+        };
+        if (Array.isArray(d.servers)) {
+          for (const s of d.servers) {
+            servers.push({ ...s, via: 'proxy' });
+          }
+        }
+        if (d.activeTts) activeTts = d.activeTts;
+      }
+    } catch {
+      // continue to direct browser probe
+    }
+  }
+
+  // 2. Also probe directly from browser if not already found
+  if (servers.length === 0) {
+    const directCandidates: {
+      preset: 'ollama' | 'lmstudio' | 'llamacpp';
+      label: string;
+      baseUrl: string;
+      kind: 'ollama' | 'openai';
+    }[] = [
+      { preset: 'ollama', label: 'Ollama (:11434)', baseUrl: 'http://127.0.0.1:11434', kind: 'ollama' },
+      { preset: 'lmstudio', label: 'LM Studio (:1234)', baseUrl: 'http://127.0.0.1:1234', kind: 'openai' },
+      { preset: 'llamacpp', label: 'llama.cpp (:8080)', baseUrl: 'http://127.0.0.1:8080', kind: 'openai' },
+    ];
+    await Promise.all(
+      directCandidates.map(async (c) => {
+        try {
+          if (c.kind === 'ollama') {
+            const r = await fetch(`${c.baseUrl}/api/tags`, { signal: AbortSignal.timeout(2000) });
+            if (r.ok) {
+              const d = (await r.json()) as { models?: { name?: string; model?: string }[] };
+              const models = (d.models ?? []).map((m) => m.name || m.model || '').filter(Boolean);
+              servers.push({ preset: c.preset, label: c.label, baseUrl: c.baseUrl, models, via: 'direct' });
+            }
+          } else {
+            const r = await fetch(`${c.baseUrl}/v1/models`, { signal: AbortSignal.timeout(2000) });
+            if (r.ok) {
+              const d = (await r.json()) as { data?: { id?: string }[] };
+              const models = (d.data ?? []).map((m) => m.id || '').filter(Boolean);
+              servers.push({ preset: c.preset, label: c.label, baseUrl: c.baseUrl, models, via: 'direct' });
+            }
+          }
+        } catch {
+          // ignore
+        }
+      })
+    );
+  }
+
+  return { servers, activeTts };
+}

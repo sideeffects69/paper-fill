@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Found &amp; Forward Blog Publisher</title>
+  <style>
+    :root{--ink:#173a36;--paper:#fffdf8;--cream:#f8f4ec;--sage:#d5e0d1;--coral:#ed765c;--line:#c8d1c6}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:14px Arial,sans-serif}
+    main{max-width:1180px;margin:auto;padding:28px 20px 70px}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(34px,5vw,58px);margin:0 0 8px}h2{margin:0 0 16px}.intro{max-width:760px;color:#527069;line-height:1.55}.notice{background:#fff4d6;border-left:4px solid var(--coral);padding:12px 14px;line-height:1.5;margin:20px 0}
+    .panel{background:var(--paper);border:1px solid var(--line);padding:20px;margin-top:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}input,textarea,select{width:100%;border:1px solid var(--line);background:#fff;padding:10px;color:var(--ink);font:inherit}textarea{min-height:110px;resize:vertical}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}.button{border:1px solid var(--ink);background:var(--ink);color:var(--cream);padding:10px 13px;font-weight:700;cursor:pointer}.button.secondary{background:transparent;color:var(--ink)}.button.danger{background:#a63d2e;border-color:#a63d2e}.button:disabled{opacity:.45;cursor:not-allowed}.status{min-height:20px;color:#527069}.status.error{color:#a63d2e}.status.success{color:#2e6a4f}
+    .section{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.section-head{display:flex;justify-content:space-between;align-items:center}.section h3{margin:0;font-size:24px}.preview{border:1px solid var(--line);background:white;min-height:420px;width:100%}small{color:#527069;line-height:1.5}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <p><strong>LOCAL-ONLY TOOL</strong> · Never upload this folder to InfinityFree.</p>
+  <h1>Blog page publisher</h1>
+  <p class="intro">Create an SEO-ready Found &amp; Forward Journal article, preview it, and download every file needed for a manual InfinityFree upload. This tool does not upload files automatically and does not change the live site.</p>
+  <div class="notice"><strong>Publishing workflow:</strong> generate the article HTML, download the index card and sitemap entry, upload the article into <code>blog/</code>, then add the card to <code>blog/index.html</code> and the URL to <code>sitemap.xml</code>.</div>
+
+  <section class="panel">
+    <h2>Article details</h2>
+    <div class="grid">
+      <div class="field"><label for="title">Title</label><input id="title" value="A thoughtful guide to better everyday choices"></div>
+      <div class="field"><label for="slug">Slug / filename</label><input id="slug" value="thoughtful-guide"></div>
+      <div class="field"><label for="category">Category</label><input id="category" value="Buying guide"></div>
+      <div class="field"><label for="readTime">Read time</label><input id="readTime" value="6 min read"></div>
+      <div class="field"><label for="date">Published date</label><input id="date" type="date"></div>
+      <div class="field"><label for="author">Author</label><input id="author" value="Found & Forward"></div>
+      <div class="field full"><label for="description">SEO description (150–160 characters recommended)</label><textarea id="description">A practical, evergreen guide from Found & Forward with useful ideas, clear comparisons, and thoughtful recommendations for everyday life.</textarea></div>
+      <div class="field"><label for="heroLabel">Article label</label><input id="heroLabel" value="The Found & Forward Journal"></div>
+      <div class="field"><label for="canonicalBase">Canonical site URL</label><input id="canonicalBase" value="https://foundnforward.42web.io"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>Article sections</h2><button class="button secondary" id="addSection">Add section</button></div>
+    <small>Each section becomes a heading and paragraph. Keep paragraphs useful and original. Plain text is escaped safely into the generated page.</small>
+    <div id="sections"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Preview and export</h2>
+    <div class="toolbar"><button class="button" id="previewButton">Refresh preview</button><button class="button" id="downloadArticle">Download article HTML</button><button class="button secondary" id="downloadCard">Download index card snippet</button><button class="button secondary" id="downloadSitemap">Download sitemap entry</button><button class="button secondary" id="downloadGuide">Download upload guide</button></div>
+    <p id="status" class="status"></p>
+    <iframe id="preview" class="preview" title="Article preview"></iframe>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"), slugify=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""), today=new Date().toISOString().slice(0,10);
+$("#date").value=today;
+let sectionId=0;
+function addSection(heading="",body=""){const id=sectionId++;const el=document.createElement("div");el.className="section";el.dataset.id=id;el.innerHTML=`<div class="section-head"><h3>Section ${id+1}</h3><button class="button danger remove-section" type="button">Remove</button></div><div class="grid"><div class="field"><label>Heading</label><input class="section-heading" value="${esc(heading)}"></div><div class="field full"><label>Body text</label><textarea class="section-body">${esc(body)}</textarea></div></div>`;el.querySelector(".remove-section").onclick=()=>{el.remove();refresh()};$("#sections").appendChild(el)}
+addSection("Start with the problem you want to solve","The best recommendations begin with a real need. Start by describing the friction, routine, or decision this guide will help the reader understand.");
+addSection("Choose fewer, better solutions","Look for products and habits that are useful, durable, and easy to live with. Explain what matters, what can be skipped, and how the reader can make a confident choice.");
+function data(){const title=$("#title").value.trim(),slug=slugify($("#slug").value)||slugify(title),base=$("#canonicalBase").value.trim().replace(/\/$/,""),date=$("#date").value||today;return{title,slug,category:$("#category").value.trim(),readTime:$("#readTime").value.trim(),author:$("#author").value.trim(),description:$("#description").value.trim(),label:$("#heroLabel").value.trim(),base,date,sections:[...document.querySelectorAll(".section")].map(x=>({heading:x.querySelector(".section-heading").value.trim(),body:x.querySelector(".section-body").value.trim()})).filter(x=>x.heading||x.body),url:`${base}/blog/${slug}.html`}}
+function article(d){const sections=d.sections.map(s=>`${s.heading?`<h2>${esc(s.heading)}</h2>`:""}${s.body?`<p>${esc(s.body).replace(/\n/g,"<br>")}</p>`:""}`).join("\n      ");return`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(d.title)} | Found &amp; Forward</title><meta name="description" content="${esc(d.description)}"><link rel="canonical" href="${esc(d.url)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(d.title)}"><meta property="og:description" content="${esc(d.description)}"><meta property="og:url" content="${esc(d.url)}"><meta property="og:site_name" content="Found &amp; Forward"><meta property="article:published_time" content="${esc(d.date)}">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(d.title)}"><meta name="twitter:description" content="${esc(d.description)}">
+<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"Article","headline":d.title,description:d.description,datePublished:d.date,author:{"@type":"Organization","name":d.author},mainEntityOfPage:{"@type":"WebPage","@id":d.url}})}<\/script>
+<link rel="stylesheet" href="blog.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"></head>
+<body><header class="journal-header"><a class="brand" href="../index.html"><span class="brand-mark">F<span>+</span></span><span>found <i>&amp;</i> forward</span></a><nav class="journal-nav" aria-label="Journal navigation"><a href="index.html">Journal</a><a href="../index.html#collection">Shop the edit</a></nav></header>
+<main class="journal-main"><article class="article"><a class="article-back" href="index.html">← Back to Journal</a><header class="article-header"><p class="eyebrow">${esc(d.category)} · ${esc(d.readTime)}</p><h1>${esc(d.title)}</h1><p class="article-meta">${esc(d.description)}</p></header><div class="article-content">
+      ${sections}
+      <div class="article-note"><strong>Found &amp; Forward note:</strong> Choose what genuinely helps, check current prices before buying, and make the recommendation fit your own routine.</div>
+    </div><aside class="disclosure"><strong>Affiliate disclosure:</strong> Some links may earn Found &amp; Forward a commission at no extra cost to you. Recommendations are editorial.</aside></article></main><footer class="journal-footer"><a href="../index.html">Found &amp; Forward storefront</a><span>© 2025 Found &amp; Forward</span></footer></body></html>`}
+function card(d){return`<a class="post-card" href="${esc(d.slug)}.html"><span class="post-tag">${esc(d.category)} · ${esc(d.readTime)}</span><h2>${esc(d.title)}</h2><p>${esc(d.description)}</p><span class="read-more">Read guide ↗</span></a>`}
+function sitemap(d){return`  <url><loc>${esc(d.url)}</loc><lastmod>${esc(d.date)}</lastmod></url>`}
+function guide(d){return`UPLOAD GUIDE — ${d.title}
+
+1. Download the article HTML and upload it to the live site's blog/ folder.
+   Filename: ${d.slug}.html
+2. Download the index card snippet and paste it inside the post-grid in blog/index.html.
+3. Download the sitemap entry and add it before </urlset> in sitemap.xml.
+4. Upload blog/index.html and sitemap.xml after saving those edits.
+5. Open ${d.url} and test the article, Journal link, canonical URL, and mobile layout.
+6. Submit the new URL in Google Search Console using URL Inspection > Request indexing.
+
+This tool does not upload files or publish anything automatically.`}
+function refresh(){const d=data();$("#preview").srcdoc=article(d);$("#status").textContent=`Ready: blog/${d.slug}.html · ${d.sections.length} content sections`;$("#status").className="status success"}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/html;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("#addSection").onclick=()=>{addSection();refresh()};$("#previewButton").onclick=refresh;$("#downloadArticle").onclick=()=>{const d=data();download(`${d.slug}.html`,article(d))};$("#downloadCard").onclick=()=>{const d=data();download(`${d.slug}-index-card.html`,card(d))};$("#downloadSitemap").onclick=()=>{const d=data();download(`${d.slug}-sitemap-entry.xml`,sitemap(d))};$("#downloadGuide").onclick=()=>{const d=data();download(`${d.slug}-upload-guide.txt`,guide(d))};document.querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",refresh));refresh();
+</script>
+</body>
+</html>

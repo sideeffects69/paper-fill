@@ -1,0 +1,6 @@
+{
+  "name": "Found & Forward Journal Publisher",
+  "description": "Editorial blog studio, rich content builder, SEO optimizer, and InfinityFree export suite tailored for the Found & Forward aesthetic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -293,7 +293,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close publish dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-lg flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -320,7 +320,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     : 'border-transparent text-[#5f6368] hover:text-[#202124]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -371,7 +371,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       className="inline-flex items-center gap-1.5 font-semibold text-xs text-[#137333] bg-white px-3 py-1.5 rounded-lg border border-[#ceead6] hover:bg-[#f8fafc]"
                     >
                       <span>Open Live Article</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-4 h-4" />
                     </a>
                   </div>
                 </div>
@@ -480,9 +480,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   className="h-10 px-4 bg-white hover:bg-[#f8fafc] text-[#3c4043] border border-[#dadce0] rounded-lg font-medium text-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {ftpTesting ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <KeyRound className="w-3.5 h-3.5 text-[#5f6368]" />
+                    <KeyRound className="w-4 h-4 text-[#5f6368]" />
                   )}
                   <span>Test Connection</span>
                 </button>
@@ -555,9 +555,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownloadFile(`${slug}.html`, standaloneHtml)}
-                    className="h-8 px-2.5 text-xs font-medium text-[#1a73e8] hover:bg-[#e8f0fe] rounded-lg transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                    className="h-11 px-3 text-sm font-medium text-[#1a73e8] hover:bg-[#e8f0fe] rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Save</span>
                   </button>
                 </div>
@@ -570,9 +570,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownloadFile(`${slug}-card.html`, cardHtml)}
-                    className="h-8 px-2.5 text-xs font-medium text-[#1a73e8] hover:bg-[#e8f0fe] rounded-lg transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                    className="h-11 px-3 text-sm font-medium text-[#1a73e8] hover:bg-[#e8f0fe] rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Save</span>
                   </button>
                 </div>
@@ -598,12 +598,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('htaccess', htaccessContent)}
-                    className="h-8 px-3 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-11 px-3 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     {copiedKey === 'htaccess' ? (
-                      <Check className="w-3.5 h-3.5 text-[#137333]" />
+                      <Check className="w-4 h-4 text-[#137333]" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-4 h-4" />
                     )}
                     <span>{copiedKey === 'htaccess' ? 'Copied' : 'Copy'}</span>
                   </button>
@@ -613,9 +613,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     onClick={() =>
                       handleDownloadFile('.htaccess', htaccessContent, 'text/plain;charset=utf-8')
                     }
-                    className="h-8 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-11 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Download</span>
                   </button>
                 </div>
@@ -645,12 +645,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('sitemap', sitemapXml)}
-                    className="h-8 px-2.5 text-xs font-medium text-[#3c4043] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg flex items-center gap-1 cursor-pointer"
+                    className="h-11 px-3 text-sm font-medium text-[#3c4043] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedKey === 'sitemap' ? (
-                      <Check className="w-3.5 h-3.5 text-[#137333]" />
+                      <Check className="w-4 h-4 text-[#137333]" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-4 h-4" />
                     )}
                     <span>{copiedKey === 'sitemap' ? 'Copied' : 'Copy'}</span>
                   </button>
@@ -664,12 +664,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('css', cssContent)}
-                    className="h-8 px-2.5 text-xs font-medium text-[#3c4043] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg flex items-center gap-1 cursor-pointer"
+                    className="h-11 px-3 text-sm font-medium text-[#3c4043] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedKey === 'css' ? (
-                      <Check className="w-3.5 h-3.5 text-[#137333]" />
+                      <Check className="w-4 h-4 text-[#137333]" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-4 h-4" />
                     )}
                     <span>{copiedKey === 'css' ? 'Copied' : 'Copy'}</span>
                   </button>

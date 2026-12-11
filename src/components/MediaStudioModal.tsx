@@ -239,7 +239,7 @@ export const MediaStudioModal: React.FC<MediaStudioModalProps> = ({
                     className="p-1 hover:bg-white/60 rounded-lg transition-colors"
                     aria-label="Dismiss error"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               )}
@@ -295,7 +295,7 @@ export const MediaStudioModal: React.FC<MediaStudioModalProps> = ({
                       <div className="min-w-0">
                         <p className="font-semibold text-sm text-[#202124] truncate">{uploadedFileName}</p>
                         <p className="text-xs text-[#137333] font-medium flex items-center gap-1 mt-0.5">
-                          <Check className="w-3.5 h-3.5" /> Ready for standalone HTML embedding
+                          <Check className="w-4 h-4" /> Ready for standalone HTML embedding
                         </p>
                       </div>
                       <button
@@ -307,7 +307,7 @@ export const MediaStudioModal: React.FC<MediaStudioModalProps> = ({
                         }}
                         className="text-xs text-[#c5221f] hover:bg-[#fce8e6] px-2 py-1 rounded-lg flex items-center gap-1 transition-colors shrink-0"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                         <span>Remove</span>
                       </button>
                     </div>
@@ -485,7 +485,7 @@ export const MediaStudioModal: React.FC<MediaStudioModalProps> = ({
                       <p className="font-semibold text-[#202124]">Live Image Check</p>
                       {urlPreviewValid === true && (
                         <p className="text-[#137333] flex items-center gap-1 font-medium mt-1">
-                          <Check className="w-3.5 h-3.5" /> Image loaded successfully
+                          <Check className="w-4 h-4" /> Image loaded successfully
                         </p>
                       )}
                       {urlPreviewValid === false && (

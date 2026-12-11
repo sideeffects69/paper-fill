@@ -388,7 +388,7 @@ export const AffiliateLinkManagerModal: React.FC<AffiliateLinkManagerModalProps>
                 onClick={handleApplyToAll}
                 className="px-4 py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-4 h-4" />
                 <span>Apply to All ({detectedLinks.length})</span>
               </button>
             </div>
@@ -407,7 +407,7 @@ export const AffiliateLinkManagerModal: React.FC<AffiliateLinkManagerModalProps>
                 disabled={detectedLinks.length === 0}
                 className="px-3 py-1.5 bg-white hover:bg-[#f8fafc] disabled:opacity-50 border border-[#dadce0] text-[#202124] text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors"
               >
-                {copiedManifest ? <Check className="w-3.5 h-3.5 text-[#137333]" /> : <Copy className="w-3.5 h-3.5 text-[#5f6368]" />}
+                {copiedManifest ? <Check className="w-4 h-4 text-[#137333]" /> : <Copy className="w-4 h-4 text-[#5f6368]" />}
                 <span>{copiedManifest ? 'Copied TSV' : 'Copy Manifest (TSV)'}</span>
               </button>
             </div>
@@ -455,12 +455,12 @@ export const AffiliateLinkManagerModal: React.FC<AffiliateLinkManagerModalProps>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {link.hasTag ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#137333]">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <CheckCircle2 className="w-4 h-4" />
                               <span className="font-mono">{link.detectedTag}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#b06000]">
-                              <AlertCircle className="w-3.5 h-3.5" />
+                              <AlertCircle className="w-4 h-4" />
                               <span>Untagged</span>
                             </span>
                           )}

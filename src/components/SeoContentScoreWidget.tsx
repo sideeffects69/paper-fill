@@ -342,12 +342,12 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
   return (
     <div className="w-full bg-white border-b border-[#e5e7eb] text-xs">
       {/* Top Real-Time Score Bar */}
-      <div className="px-3.5 h-10 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div className="px-3.5 h-11 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-1.5 h-7 px-2.5 bg-[#f8fafc] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg transition-colors cursor-pointer"
+            className="flex items-center gap-2 h-11 px-3 bg-[#f8fafc] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg transition-colors cursor-pointer"
             title="Toggle real-time SEO checklist"
           >
             <span className="font-semibold text-[#202124]">SEO</span>
@@ -357,14 +357,14 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
               {data.totalScore}/100 ({data.grade})
             </span>
             {isExpanded ? (
-              <ChevronUp className="w-3.5 h-3.5 text-[#5f6368]" />
+              <ChevronUp className="w-4 h-4 text-[#5f6368]" />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 text-[#5f6368]" />
+              <ChevronDown className="w-4 h-4 text-[#5f6368]" />
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 h-7 bg-[#f8fafc] px-2.5 rounded-lg border border-[#e5e7eb]">
-            <Target className="w-3 h-3 text-[#1a73e8]" />
+          <div className="flex items-center gap-2 h-11 bg-[#f8fafc] px-3 rounded-lg border border-[#e5e7eb]">
+            <Target className="w-4 h-4 text-[#1a73e8]" />
             <span className="text-[#5f6368]">Keyword:</span>
             {data.keyword ? (
               <span className="font-semibold text-[#202124] font-mono truncate max-w-[130px] sm:max-w-[180px]">
@@ -377,7 +377,7 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                   setIsExpanded(true);
                   setEditingKeyword(true);
                 }}
-                className="text-[#1a73e8] font-medium hover:underline text-[11px] cursor-pointer"
+                className="text-[#1a73e8] font-medium hover:underline text-sm cursor-pointer"
               >
                 + Set Keyword
               </button>
@@ -427,7 +427,7 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
             <div className="flex-1 min-w-0 w-full">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-semibold text-[#5f6368] flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5 text-[#1a73e8]" />
+                  <Target className="w-4 h-4 text-[#1a73e8]" />
                   <span>Target Primary Keyword</span>
                 </span>
                 <span className="text-[11px] text-[#5f6368] font-mono tabular-nums">
@@ -513,7 +513,7 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
             <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb] space-y-2">
               <div className="flex items-center justify-between pb-1.5 border-b border-[#e5e7eb]">
                 <span className="font-semibold text-xs text-[#202124] flex items-center gap-1.5">
-                  <Search className="w-3.5 h-3.5 text-[#1a73e8]" />
+                  <Search className="w-4 h-4 text-[#1a73e8]" />
                   <span>Keyword Placement</span>
                 </span>
                 <span className="text-[11px] text-[#5f6368]">
@@ -525,9 +525,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {data.keywordInTitle ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#137333] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#137333] shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#c5221f] shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#c5221f] shrink-0" />
                     )}
                     <span className="text-[11px] text-[#202124]">Included in Title</span>
                   </div>
@@ -545,9 +545,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {data.metaHasKeyword ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#137333] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#137333] shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#c5221f] shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#c5221f] shrink-0" />
                     )}
                     <span className="text-[11px] text-[#202124]">Included in Meta Description</span>
                   </div>
@@ -565,9 +565,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {data.keywordInSlug ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#137333] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#137333] shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#c5221f] shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#c5221f] shrink-0" />
                     )}
                     <span className="text-[11px] text-[#202124]">Included in URL Slug</span>
                   </div>
@@ -579,9 +579,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {data.keywordInFirstPara ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#137333] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#137333] shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#80868b] shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#80868b] shrink-0" />
                     )}
                     <span className="text-[11px] text-[#202124]">Opening Paragraph</span>
                   </div>
@@ -593,9 +593,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {data.keywordInHeadings ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#137333] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#137333] shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#80868b] shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#80868b] shrink-0" />
                     )}
                     <span className="text-[11px] text-[#202124]">Section Heading</span>
                   </div>
@@ -610,7 +610,7 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
             <div className="bg-white p-3.5 rounded-xl border border-[#e5e7eb] space-y-3">
               <div className="flex items-center justify-between pb-1.5 border-b border-[#e5e7eb]">
                 <span className="font-semibold text-xs text-[#202124] flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-[#1a73e8]" />
+                  <FileText className="w-4 h-4 text-[#1a73e8]" />
                   <span>SERP Length Check</span>
                 </span>
                 <span
@@ -657,9 +657,9 @@ export const SeoContentScoreWidget: React.FC<SeoContentScoreWidgetProps> = ({
                   <button
                     type="button"
                     onClick={handleOptimizeMetaLength}
-                    className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                    className="h-11 px-3 inline-flex items-center gap-1.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-sm font-semibold transition-colors cursor-pointer"
                   >
-                    <Wand2 className="w-3 h-3" />
+                    <Wand2 className="w-4 h-4" />
                     <span>Auto-Optimize to ~155 chars</span>
                   </button>
                 )}

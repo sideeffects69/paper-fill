@@ -658,9 +658,9 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                   type="button"
                   onClick={handleTestRoundTrip}
                   disabled={testingAi}
-                  className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
-                  {testingAi ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+                  {testingAi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                   <span>Test Gemini</span>
                 </button>
               </div>
@@ -768,7 +768,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                         disabled={probingUrl}
                         className="h-10 px-3.5 bg-[#f8fafc] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#202124] flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60"
                       >
-                        {probingUrl ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                        {probingUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                         <span>Load Models</span>
                       </button>
                     </div>
@@ -817,7 +817,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                 {(isCloudPreset(config.preset) || config.providerMode === 'custom' || showAdvancedAi) && (
                   <div className="space-y-1.5">
                     <label className="flex items-center gap-1.5 text-xs font-semibold text-[#3c4043]">
-                      <KeyRound className="w-3.5 h-3.5 text-[#5f6368]" />
+                      <KeyRound className="w-4 h-4 text-[#5f6368]" />
                       <span>
                         API Key{' '}
                         <span className="font-normal text-[#5f6368]">
@@ -851,7 +851,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                     onClick={() => setShowAdvancedAi((v) => !v)}
                     className="text-xs font-medium text-[#5f6368] hover:text-[#202124] flex items-center gap-1.5 cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <SlidersHorizontal className="w-4 h-4" />
                     <span>{showAdvancedAi ? 'Hide' : 'Show'} Temperature, Max Tokens &amp; Custom System Prompt</span>
                   </button>
 
@@ -859,7 +859,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                     <button
                       type="button"
                       onClick={runHealthPing}
-                      className="h-9 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] cursor-pointer"
+                      className="h-11 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
                       Ping Now
                     </button>
@@ -867,9 +867,9 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                       type="button"
                       onClick={handleTestRoundTrip}
                       disabled={testingAi}
-                      className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
-                      {testingAi ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+                      {testingAi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                       <span>Test AI Response</span>
                     </button>
                   </div>
@@ -989,9 +989,9 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                 type="button"
                 onClick={handleAutoDetectServers}
                 disabled={scanningLan}
-                className="h-9 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#202124] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="h-11 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#202124] flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
-                {scanningLan ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                {scanningLan ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                 <span>Scan PC &amp; LAN</span>
               </button>
             </div>
@@ -1087,7 +1087,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
             <button
               type="button"
               onClick={() => openNewSkillEditor()}
-              className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
             >
               <Plus className="w-4 h-4" />
               <span>Create Custom Skill</span>
@@ -1223,16 +1223,16 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingSkill(null)}
-                  className="h-9 px-3.5 bg-white border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] cursor-pointer"
+                  className="h-11 px-3.5 bg-white border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingSkill || !editingSkill.name.trim()}
-                  className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
-                  {savingSkill ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  {savingSkill ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   <span>Save &amp; Activate Skill</span>
                 </button>
               </div>
@@ -1286,7 +1286,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                         className="h-8 px-2.5 text-xs font-medium text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] rounded-lg flex items-center gap-1 cursor-pointer"
                         title="Duplicate & customize this skill"
                       >
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-4 h-4" />
                         <span>Customize</span>
                       </button>
                       {!skill.isBuiltIn && (
@@ -1296,7 +1296,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                             onClick={() => openEditExistingSkill(skill)}
                             className="h-8 px-2.5 text-xs font-medium text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] rounded-lg flex items-center gap-1 cursor-pointer"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-4 h-4" />
                             <span>Edit</span>
                           </button>
                           <button
@@ -1305,7 +1305,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                             className="h-8 px-2 text-xs text-[#c5221f] hover:bg-[#fce8e6] rounded-lg cursor-pointer"
                             title="Delete custom skill"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </>
                       )}
@@ -1375,9 +1375,9 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAffiliateSettings((v) => !v)}
-                  className="h-9 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
-                  <Tag className="w-3.5 h-3.5 text-[#1a73e8]" />
+                  <Tag className="w-4 h-4 text-[#1a73e8]" />
                   <span>Affiliate Tags</span>
                 </button>
               </div>
@@ -1504,7 +1504,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                   disabled={!directProductUrl.trim() || extractingProduct}
                   className="h-10 px-3.5 bg-[#f8fafc] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#202124] flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
                 >
-                  {extractingProduct ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                  {extractingProduct ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   <span>Import URL</span>
                 </button>
               </form>
@@ -1523,7 +1523,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
             <div className="bg-[#e8f0fe]/60 border border-[#1a73e8]/30 rounded-xl p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#174ea6]">
-                  <Pin className="w-3.5 h-3.5" />
+                  <Pin className="w-4 h-4" />
                   <span>Pinned Store Products for Auto-Write ({pinnedProducts.length}/6)</span>
                 </div>
                 <button
@@ -1537,7 +1537,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                   }
                   className="h-8 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-4 h-4" />
                   <span>Write Article with Pinned Products</span>
                 </button>
               </div>
@@ -1649,7 +1649,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                                 : 'bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#174ea6] border border-[#dadce0]'
                             }`}
                           >
-                            {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+                            {pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
                             <span>{pinned ? 'Pinned' : 'Pin'}</span>
                           </button>
                         </div>
@@ -1748,7 +1748,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
             <div className="bg-[#e8f0fe]/60 border border-[#1a73e8]/30 rounded-xl p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#174ea6]">
-                  <Pin className="w-3.5 h-3.5" />
+                  <Pin className="w-4 h-4" />
                   <span>Pinned Research Pages ({pinnedPages.length}/5)</span>
                 </span>
                 <div className="flex items-center gap-2">
@@ -1764,7 +1764,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                     onClick={() => onSendToAutoWrite(browserInput || pinnedPages[0]?.title)}
                     className="h-8 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-4 h-4" />
                     <span>Write Article from Pinned</span>
                   </button>
                 </div>
@@ -1832,7 +1832,7 @@ export const LocalAiWebHub: React.FC<LocalAiWebHubProps> = ({
                               : 'bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#174ea6] border border-[#dadce0]'
                           }`}
                         >
-                          {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+                          {pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
                           <span>{pinned ? 'Pinned' : 'Pin'}</span>
                         </button>
                       </div>

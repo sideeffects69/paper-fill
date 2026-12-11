@@ -82,7 +82,7 @@ export const ArticleDetails: React.FC<ArticleDetailsProps> = ({
             onClick={onSuggestTitles}
             className="flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-[#1a73e8] bg-[#e8f0fe] hover:bg-[#d2e3fc] rounded-lg transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             <span>AI Ideas</span>
           </button>
           <button
@@ -94,7 +94,7 @@ export const ArticleDetails: React.FC<ArticleDetailsProps> = ({
                 : 'bg-white text-[#5f6368] hover:text-[#202124] border-[#dadce0] hover:bg-[#f8fafc]'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-4 h-4" />
             <span>{showAdvanced ? 'Hide Advanced' : 'Advanced'}</span>
           </button>
         </div>
@@ -280,7 +280,7 @@ export const ArticleDetails: React.FC<ArticleDetailsProps> = ({
         <div className="md:col-span-2 pt-3 border-t border-[#e5e7eb]">
           <div className="flex items-center justify-between mb-2.5">
             <div className="flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5 text-[#1a73e8]" />
+              <Tag className="w-4 h-4 text-[#1a73e8]" />
               <span className="text-xs font-semibold text-[#202124]">
                 Keyword Strategy &amp; Search Intent
               </span>

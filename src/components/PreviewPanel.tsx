@@ -14,6 +14,7 @@ import {
   Eye,
   X,
   Palette,
+  Globe,
 } from 'lucide-react';
 import { ArticleData, ArticleTheme, PreviewMode, PreviewDevice } from '../types';
 import { generateArticleHtml } from '../utils/generators';
@@ -187,51 +188,52 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                 setPreviewMode('desktop');
                 setDevice('desktop');
               }}
-              className={`h-8 px-2.5 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-11 px-3 text-sm font-medium rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isArticleView
                   ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                   : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
               }`}
             >
-              <Eye className="w-3.5 h-3.5" />
+              <Eye className="w-4 h-4 min-w-[16px]" />
               <span>Article</span>
             </button>
 
             <button
               type="button"
               onClick={() => setPreviewMode('card')}
-              className={`h-8 px-2.5 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-11 px-3 text-sm font-medium rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 previewMode === 'card'
                   ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                   : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
               }`}
             >
-              <CreditCard className="w-3.5 h-3.5" />
+              <CreditCard className="w-4 h-4 min-w-[16px]" />
               <span>Index Card</span>
             </button>
 
             <button
               type="button"
               onClick={() => setPreviewMode('serp')}
-              className={`h-8 px-2.5 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-11 px-3 text-sm font-medium rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 previewMode === 'serp'
                   ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                   : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
               }`}
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4 min-w-[16px]" />
               <span>SERP</span>
             </button>
 
             <button
               type="button"
               onClick={() => setPreviewMode('audit')}
-              className={`h-8 px-2.5 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-11 px-3 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 previewMode === 'audit'
                   ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                   : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
               }`}
             >
+              <Globe className="w-4 h-4 min-w-[16px]" />
               <span>SEO</span>
               <span className="font-mono text-[11px] font-semibold tabular-nums">
                 {seoDetails.totalScore}
@@ -241,13 +243,13 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             <button
               type="button"
               onClick={() => setPreviewMode('code')}
-              className={`h-8 px-2.5 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-11 px-3 text-sm font-medium rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 previewMode === 'code'
                   ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                   : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
               }`}
             >
-              <Code2 className="w-3.5 h-3.5" />
+              <Code2 className="w-4 h-4 min-w-[16px]" />
               <span>HTML</span>
             </button>
           </div>
@@ -255,11 +257,11 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           {/* Quick Action Tools */}
           <div className="flex items-center gap-1.5 shrink-0">
             {isArticleView && (
-              <div className="flex items-center bg-[#f1f3f4] p-0.5 rounded-lg">
+              <div className="flex items-center bg-[#f1f3f4] p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setDevice('desktop')}
-                  className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  className={`h-11 w-11 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
                     device === 'desktop'
                       ? 'bg-white text-[#202124] shadow-2xs'
                       : 'text-[#5f6368] hover:text-[#202124]'
@@ -267,12 +269,12 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                   title="Desktop View"
                   aria-label="Desktop preview"
                 >
-                  <Monitor className="w-3.5 h-3.5" />
+                  <Monitor className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setDevice('tablet')}
-                  className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  className={`h-11 w-11 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
                     device === 'tablet'
                       ? 'bg-white text-[#202124] shadow-2xs'
                       : 'text-[#5f6368] hover:text-[#202124]'
@@ -280,12 +282,12 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                   title="Tablet View (768px)"
                   aria-label="Tablet preview"
                 >
-                  <Tablet className="w-3.5 h-3.5" />
+                  <Tablet className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setDevice('mobile')}
-                  className={`h-7 w-7 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  className={`h-11 w-11 flex items-center justify-center rounded-md transition-colors cursor-pointer ${
                     device === 'mobile'
                       ? 'bg-white text-[#202124] shadow-2xs'
                       : 'text-[#5f6368] hover:text-[#202124]'
@@ -293,7 +295,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                   title="Mobile View (375px)"
                   aria-label="Mobile preview"
                 >
-                  <Smartphone className="w-3.5 h-3.5" />
+                  <Smartphone className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -301,32 +303,32 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             <button
               type="button"
               onClick={() => setIframeKey((k) => k + 1)}
-              className="h-8 w-8 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg transition-colors cursor-pointer"
+              className="h-11 w-11 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg transition-colors cursor-pointer"
               title="Reload Preview"
               aria-label="Reload preview"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-4 h-4" />
             </button>
 
             {isArticleView && (
               <button
                 type="button"
                 onClick={() => setIsFullscreenModalOpen(true)}
-                className="h-8 w-8 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg transition-colors cursor-pointer"
+                className="h-11 w-11 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-white border border-transparent hover:border-[#dadce0] rounded-lg transition-colors cursor-pointer"
                 title="Fullscreen Reader"
                 aria-label="Fullscreen preview"
               >
-                <Maximize2 className="w-3.5 h-3.5" />
+                <Maximize2 className="w-4 h-4" />
               </button>
             )}
 
             <button
               type="button"
               onClick={handleDownloadSingleHtml}
-              className="hidden sm:flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 h-11 px-3 text-sm font-medium bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg transition-colors cursor-pointer"
               title="Download standalone .html file"
             >
-              <Download className="w-3.5 h-3.5 text-[#1a73e8]" />
+              <Download className="w-4 h-4 text-[#1a73e8]" />
               <span>.html</span>
             </button>
 
@@ -334,9 +336,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="flex items-center gap-1.5 h-8 px-3 text-xs font-semibold bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 h-11 px-4 text-sm font-semibold bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg transition-colors cursor-pointer"
               >
-                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedCode ? 'Copied' : 'Copy HTML'}</span>
               </button>
             )}
@@ -575,7 +577,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
               {/* Quick Fix Suggestions */}
               {onApplyFix && (
-                <div className="p-3 bg-[#f8fafc] rounded-xl border border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="p-3 bg-[#f8fafc] rounded-xl border border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#202124]">Quick Snippet Fixes</span>
                   <div className="flex items-center gap-2 flex-wrap">
                     {article.primaryKeyword && !seoDetails.keywordInDescription && (
@@ -590,7 +592,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                               .replace(/\s+\S*$/, '') + '.';
                           onApplyFix({ description: newDesc });
                         }}
-                        className="h-7 px-2.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                        className="h-11 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-sm font-semibold transition-colors cursor-pointer"
                       >
                         + Insert "{article.primaryKeyword}"
                       </button>
@@ -603,7 +605,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                             article.description.slice(0, 155).replace(/\s+\S*$/, '') + '.';
                           onApplyFix({ description: trimmed });
                         }}
-                        className="h-7 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg text-[11px] font-medium transition-colors cursor-pointer"
+                        className="h-11 px-3 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg text-sm font-medium transition-colors cursor-pointer"
                       >
                         Trim to 155 chars
                       </button>
@@ -619,7 +621,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                             description: ext.slice(0, 158).replace(/\s+\S*$/, '') + '.',
                           });
                         }}
-                        className="h-7 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg text-[11px] font-medium transition-colors cursor-pointer"
+                        className="h-11 px-3 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] text-[#3c4043] rounded-lg text-sm font-medium transition-colors cursor-pointer"
                       >
                         Expand to ~155 chars
                       </button>
@@ -709,15 +711,15 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadSingleHtml}
-                  className="h-8 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-11 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-4 h-4" />
                   <span>Download .html</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsFullscreenModalOpen(false)}
-                  className="h-8 w-8 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] rounded-lg transition-colors cursor-pointer"
+                  className="h-11 w-11 flex items-center justify-center text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4] rounded-lg transition-colors cursor-pointer"
                   title="Close Reader"
                   aria-label="Close fullscreen reader"
                 >

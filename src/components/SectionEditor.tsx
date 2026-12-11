@@ -36,9 +36,9 @@ interface SectionEditorProps {
 }
 
 const INPUT_CLASS =
-  'w-full text-xs px-3 py-2 bg-white border border-[#dadce0] rounded-lg text-[#202124] focus:outline-none focus:border-[#1a73e8]';
+  'w-full text-xs px-3 py-3 bg-white border border-[#dadce0] rounded-lg text-[#202124] focus:outline-none focus:border-[#1a73e8] min-h-[44px]';
 
-const LABEL_CLASS = 'block text-[11px] font-medium text-[#5f6368] mb-1';
+const LABEL_CLASS = 'block text-[11px] font-medium text-[#5f6368] mb-1.5';
 
 export const SectionEditor: React.FC<SectionEditorProps> = ({
   sections,
@@ -247,7 +247,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
               isOutlineMode ? 'bg-white text-[#202124] shadow-2xs' : 'text-[#5f6368] hover:text-[#202124]'
             }`}
           >
-            <LayoutList className="w-3.5 h-3.5" />
+            <LayoutList className="w-4 h-4" />
             <span>Outline ({sections.length})</span>
           </button>
         </div>
@@ -302,29 +302,29 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                     type="button"
                     onClick={() => handleMove(idx, 'up')}
                     disabled={idx === 0}
-                    className="p-1.5 text-[#5f6368] hover:text-[#202124] disabled:opacity-30 rounded-lg hover:bg-white transition-colors"
+                    className="p-2.5 text-[#5f6368] hover:text-[#202124] disabled:opacity-30 rounded-lg hover:bg-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                     title="Move Up"
                     aria-label={`Move section ${idx + 1} up`}
                   >
-                    <ArrowUp className="w-3.5 h-3.5" />
+                    <ArrowUp className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleMove(idx, 'down')}
                     disabled={idx === sections.length - 1}
-                    className="p-1.5 text-[#5f6368] hover:text-[#202124] disabled:opacity-30 rounded-lg hover:bg-white transition-colors"
+                    className="p-2.5 text-[#5f6368] hover:text-[#202124] disabled:opacity-30 rounded-lg hover:bg-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                     title="Move Down"
                     aria-label={`Move section ${idx + 1} down`}
                   >
-                    <ArrowDown className="w-3.5 h-3.5" />
+                    <ArrowDown className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onAiPolishSection(sec, idx)}
-                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#1a73e8] bg-white border border-[#dadce0] hover:bg-[#e8f0fe] rounded-lg transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#1a73e8] bg-white border border-[#dadce0] hover:bg-[#e8f0fe] rounded-lg transition-colors min-h-[44px]"
                     title="Smart AI Section Editor"
                   >
-                    <Sparkles className="w-3 h-3" />
+                    <Sparkles className="w-4 h-4" />
                     <span>AI Edit</span>
                   </button>
                   <button
@@ -334,14 +334,14 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                       setCollapsed((prev) => ({ ...prev, [sec.id]: false }));
                       onSelectSection?.(sec.id);
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#202124] bg-white border border-[#dadce0] hover:bg-[#f1f5f9] rounded-lg transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#202124] bg-white border border-[#dadce0] hover:bg-[#f1f5f9] rounded-lg transition-colors min-h-[44px]"
                     title="Jump to edit block"
                   >
-                    <Edit3 className="w-3 h-3" />
+                    <Edit3 className="w-4 h-4" />
                     <span>Edit</span>
                   </button>
                   {deletingSectionId === sec.id ? (
-                    <div className="flex items-center gap-1 bg-[#fce8e6] border border-[#f5c2c0] px-1.5 py-0.5 rounded-lg text-xs text-[#c5221f] shrink-0">
+                    <div className="flex items-center gap-1 bg-[#fce8e6] border border-[#f5c2c0] px-2 py-1 rounded-lg text-xs text-[#c5221f] shrink-0">
                       <span className="text-[11px] font-medium">Delete?</span>
                       <button
                         type="button"
@@ -349,14 +349,14 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                           handleDelete(idx);
                           setDeletingSectionId(null);
                         }}
-                        className="px-1.5 py-0.5 bg-[#c5221f] text-white rounded text-[11px] font-medium hover:bg-[#a50e0e]"
+                        className="px-2.5 py-1.5 bg-[#c5221f] text-white rounded text-[11px] font-medium hover:bg-[#a50e0e] min-h-[44px]"
                       >
                         Yes
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeletingSectionId(null)}
-                        className="px-1.5 py-0.5 bg-white text-[#5f6368] rounded text-[11px] hover:text-[#202124]"
+                        className="px-2.5 py-1.5 bg-white text-[#5f6368] rounded text-[11px] hover:text-[#202124] min-h-[44px]"
                       >
                         No
                       </button>
@@ -365,11 +365,11 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeletingSectionId(sec.id)}
-                      className="p-1.5 text-[#5f6368] hover:text-[#c5221f] hover:bg-white rounded-lg transition-colors"
+                      className="p-2.5 text-[#5f6368] hover:text-[#c5221f] hover:bg-white rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Delete section"
                       aria-label={`Delete section ${idx + 1}`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -406,7 +406,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                         e.stopPropagation();
                         toggleCollapse(sec.id);
                       }}
-                      className="text-[#5f6368] hover:text-[#202124] p-1 rounded-lg hover:bg-white transition-colors shrink-0"
+                      className="text-[#5f6368] hover:text-[#202124] p-2.5 rounded-lg hover:bg-white transition-colors shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
                       aria-label={isCollapsed ? 'Expand section' : 'Collapse section'}
                     >
                       {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
@@ -426,43 +426,43 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                     <button
                       type="button"
                       onClick={() => onAiPolishSection(sec, idx)}
-                      className="px-2.5 py-1 text-xs font-medium text-[#1a73e8] bg-white border border-[#dadce0] hover:bg-[#e8f0fe] rounded-lg transition-colors flex items-center gap-1 mr-1"
+                      className="px-3 py-2 text-xs font-medium text-[#1a73e8] bg-white border border-[#dadce0] hover:bg-[#e8f0fe] rounded-lg transition-colors flex items-center gap-1 mr-1 min-h-[44px]"
                       title="Smart Section Editor (AI)"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-4 h-4" />
                       <span>AI Edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleMove(idx, 'up')}
                       disabled={idx === 0}
-                      className="p-1.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
+                      className="p-2.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Move Up"
                       aria-label={`Move block ${idx + 1} up`}
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
+                      <ArrowUp className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleMove(idx, 'down')}
                       disabled={idx === sections.length - 1}
-                      className="p-1.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
+                      className="p-2.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Move Down"
                       aria-label={`Move block ${idx + 1} down`}
                     >
-                      <ArrowDown className="w-3.5 h-3.5" />
+                      <ArrowDown className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDuplicate(idx)}
-                      className="p-1.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg transition-colors"
+                      className="p-2.5 text-[#5f6368] hover:text-[#202124] hover:bg-white rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Duplicate Block"
                       aria-label={`Duplicate block ${idx + 1}`}
                     >
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-4 h-4" />
                     </button>
                     {deletingSectionId === sec.id ? (
-                      <div className="flex items-center gap-1.5 bg-[#fce8e6] border border-[#f5c2c0] px-2 py-0.5 rounded-lg text-xs text-[#c5221f] shrink-0">
+                      <div className="flex items-center gap-1.5 bg-[#fce8e6] border border-[#f5c2c0] px-2 py-1 rounded-lg text-xs text-[#c5221f] shrink-0">
                         <span className="font-medium text-[11px]">Delete?</span>
                         <button
                           type="button"
@@ -470,14 +470,14 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                             handleDelete(idx);
                             setDeletingSectionId(null);
                           }}
-                          className="px-2 py-0.5 bg-[#c5221f] text-white rounded text-[11px] font-medium hover:bg-[#a50e0e]"
+                          className="px-2.5 py-1.5 bg-[#c5221f] text-white rounded text-[11px] font-medium hover:bg-[#a50e0e] min-h-[44px]"
                         >
                           Yes
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeletingSectionId(null)}
-                          className="px-1.5 py-0.5 bg-white border border-[#dadce0] text-[#202124] rounded text-[11px] hover:bg-[#f8fafc]"
+                          className="px-2.5 py-1.5 bg-white border border-[#dadce0] text-[#202124] rounded text-[11px] hover:bg-[#f8fafc] min-h-[44px]"
                         >
                           Cancel
                         </button>
@@ -486,11 +486,11 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                       <button
                         type="button"
                         onClick={() => setDeletingSectionId(sec.id)}
-                        className="p-1.5 text-[#5f6368] hover:text-[#c5221f] hover:bg-white rounded-lg transition-colors"
+                        className="p-2.5 text-[#5f6368] hover:text-[#c5221f] hover:bg-white rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                         title="Remove Block"
                         aria-label={`Remove block ${idx + 1}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -522,47 +522,47 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                               <button
                                 type="button"
                                 onClick={() => insertMarkdown(idx, '**', '**')}
-                                className="p-1 hover:bg-white rounded text-[#5f6368] hover:text-[#202124]"
+                                className="p-2 hover:bg-white rounded text-[#5f6368] hover:text-[#202124] min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Bold (**text**)"
                                 aria-label="Insert bold"
                               >
-                                <Bold className="w-3.5 h-3.5" />
+                                <Bold className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => insertMarkdown(idx, '*', '*')}
-                                className="p-1 hover:bg-white rounded text-[#5f6368] hover:text-[#202124]"
+                                className="p-2 hover:bg-white rounded text-[#5f6368] hover:text-[#202124] min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Italic (*text*)"
                                 aria-label="Insert italic"
                               >
-                                <Italic className="w-3.5 h-3.5" />
+                                <Italic className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => insertMarkdown(idx, '[', '](https://...)')}
-                                className="p-1 hover:bg-white rounded text-[#5f6368] hover:text-[#202124]"
+                                className="p-2 hover:bg-white rounded text-[#5f6368] hover:text-[#202124] min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Link ([text](url))"
                                 aria-label="Insert link"
                               >
-                                <LinkIcon className="w-3.5 h-3.5" />
+                                <LinkIcon className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => insertMarkdown(idx, '- ')}
-                                className="p-1 hover:bg-white rounded text-[#5f6368] hover:text-[#202124]"
+                                className="p-2 hover:bg-white rounded text-[#5f6368] hover:text-[#202124] min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Bullet List (- item)"
                                 aria-label="Insert bullet list"
                               >
-                                <List className="w-3.5 h-3.5" />
+                                <List className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => insertMarkdown(idx, '> ')}
-                                className="p-1 hover:bg-white rounded text-[#5f6368] hover:text-[#202124]"
+                                className="p-2 hover:bg-white rounded text-[#5f6368] hover:text-[#202124] min-w-[44px] min-h-[44px] flex items-center justify-center"
                                 title="Quote (> quote)"
                                 aria-label="Insert quote"
                               >
-                                <Quote className="w-3.5 h-3.5" />
+                                <Quote className="w-4 h-4" />
                               </button>
                             </div>
                           </div>
@@ -679,9 +679,9 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                 onClick={() =>
                                   handleUpdate(idx, { productPros: [...(sec.productPros || []), 'New advantage'] })
                                 }
-                                className="text-[11px] text-[#137333] hover:underline font-medium flex items-center gap-0.5"
+                                className="text-[11px] text-[#137333] hover:underline font-medium flex items-center gap-0.5 min-h-[44px] px-2 py-1.5"
                               >
-                                <Plus className="w-3 h-3" /> Add
+                                <Plus className="w-4 h-4" /> Add
                               </button>
                             </div>
                             {(sec.productPros || []).map((pro, pIdx) => (
@@ -702,10 +702,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                     const newPros = (sec.productPros || []).filter((_, i) => i !== pIdx);
                                     handleUpdate(idx, { productPros: newPros });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   aria-label="Remove pro"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             ))}
@@ -719,9 +719,9 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                 onClick={() =>
                                   handleUpdate(idx, { productCons: [...(sec.productCons || []), 'Minor trade-off'] })
                                 }
-                                className="text-[11px] text-[#c5221f] hover:underline font-medium flex items-center gap-0.5"
+                                className="text-[11px] text-[#c5221f] hover:underline font-medium flex items-center gap-0.5 min-h-[44px] px-2 py-1.5"
                               >
-                                <Plus className="w-3 h-3" /> Add
+                                <Plus className="w-4 h-4" /> Add
                               </button>
                             </div>
                             {(sec.productCons || []).map((con, cIdx) => (
@@ -742,10 +742,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                     const newCons = (sec.productCons || []).filter((_, i) => i !== cIdx);
                                     handleUpdate(idx, { productCons: newCons });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   aria-label="Remove con"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             ))}
@@ -816,10 +816,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                 const next = (sec.takeaways || []).filter((_, i) => i !== tIdx);
                                 handleUpdate(idx, { takeaways: next });
                               }}
-                              className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                              className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                               aria-label="Remove takeaway"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         ))}
@@ -830,7 +830,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                           }
                           className="text-xs font-medium text-[#1a73e8] hover:underline flex items-center gap-1 pt-1"
                         >
-                          <Plus className="w-3.5 h-3.5" /> Add Takeaway Bullet
+                          <Plus className="w-4 h-4" /> Add Takeaway Bullet
                         </button>
                       </div>
                     )}
@@ -1012,11 +1012,11 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                       const next = (sec.comparisonRows || []).filter((_, i) => i !== rIdx);
                                       handleUpdate(idx, { comparisonRows: next });
                                     }}
-                                    className="text-[#5f6368] hover:text-[#c5221f] hover:bg-white p-1.5 rounded-lg transition-colors mb-0.5 shrink-0"
+                                    className="text-[#5f6368] hover:text-[#c5221f] hover:bg-white p-2 rounded-lg transition-colors mb-0.5 shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
                                     title="Remove row"
                                     aria-label="Remove comparison row"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <Trash2 className="w-4 h-4" />
                                   </button>
                                 </div>
                               </div>
@@ -1047,7 +1047,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                           }}
                           className="text-xs font-medium text-[#1a73e8] hover:underline flex items-center gap-1"
                         >
-                          <Plus className="w-3.5 h-3.5" /> Add Table Row
+                          <Plus className="w-4 h-4" /> Add Table Row
                         </button>
                       </div>
                     )}
@@ -1082,10 +1082,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                     const next = (sec.faqItems || []).filter((_, i) => i !== fIdx);
                                     handleUpdate(idx, { faqItems: next });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   aria-label={`Remove question ${fIdx + 1}`}
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                               <input
@@ -1125,7 +1125,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                           }}
                           className="text-xs font-medium text-[#1a73e8] hover:underline flex items-center gap-1"
                         >
-                          <Plus className="w-3.5 h-3.5" /> Add FAQ Question &amp; Answer
+                          <Plus className="w-4 h-4" /> Add FAQ Question &amp; Answer
                         </button>
                       </div>
                     )}
@@ -1213,7 +1213,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                               }}
                               className="flex items-center gap-1 text-xs text-[#1a73e8] hover:underline font-medium"
                             >
-                              <Plus className="w-3.5 h-3.5" />
+                              <Plus className="w-4 h-4" />
                               <span>Add Step</span>
                             </button>
                           </div>
@@ -1239,11 +1239,11 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                       .map((st, i) => ({ ...st, stepNumber: i + 1 }));
                                     handleUpdate(idx, { tutorialSteps: nextSteps });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   title="Delete Step"
                                   aria-label={`Delete step ${sIdx + 1}`}
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
 
@@ -1337,10 +1337,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                       prosList: (sec.prosList || []).filter((_, i) => i !== pIdx),
                                     });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   aria-label="Remove pro"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             ))}
@@ -1380,10 +1380,10 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                                       consList: (sec.consList || []).filter((_, i) => i !== cIdx),
                                     });
                                   }}
-                                  className="text-[#5f6368] hover:text-[#c5221f] p-1 rounded-lg transition-colors"
+                                  className="text-[#5f6368] hover:text-[#c5221f] p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                                   aria-label="Remove con"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             ))}
@@ -1395,7 +1395,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                     {/* Inline Smart Section AI Action */}
                     <div className="pt-2.5 mt-2 border-t border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="text-[#5f6368] text-[11px] flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#1a73e8]" />
+                        <Sparkles className="w-4 h-4 text-[#1a73e8]" />
                         <span>Selective AI revision keeps specs &amp; links intact</span>
                       </span>
                       <button
@@ -1404,7 +1404,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f8fafc] hover:bg-[#e8f0fe] border border-[#dadce0] hover:border-[#1a73e8]/40 text-[#1a73e8] rounded-lg text-xs font-medium transition-colors"
                         title="Open Smart Section Editor"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles className="w-4 h-4" />
                         <span>Improve Section with AI</span>
                       </button>
                     </div>
@@ -1418,7 +1418,7 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
           <div className="bg-white border border-[#e5e7eb] p-4 rounded-2xl">
             <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#e5e7eb]">
               <span className="text-xs font-semibold text-[#202124] flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5 text-[#1a73e8]" />
+                <Plus className="w-4 h-4 text-[#1a73e8]" />
                 <span>Add Content Block</span>
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[#5f6368]">
@@ -1442,9 +1442,9 @@ export const SectionEditor: React.FC<SectionEditorProps> = ({
                   key={type}
                   type="button"
                   onClick={() => handleAddSection(type)}
-                  className="flex items-center gap-2 h-9 px-3 bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#202124] hover:text-[#1a73e8] text-xs font-medium rounded-lg border border-[#e5e7eb] hover:border-[#1a73e8]/30 transition-colors text-left"
+                  className="flex items-center gap-2 h-11 px-3 bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#202124] hover:text-[#1a73e8] text-xs font-medium rounded-lg border border-[#e5e7eb] hover:border-[#1a73e8]/30 transition-colors text-left min-w-[44px] min-h-[44px]"
                 >
-                  <Icon className="w-3.5 h-3.5 text-[#5f6368] shrink-0" />
+                  <Icon className="w-4 h-4 text-[#5f6368] shrink-0" />
                   <span className="truncate">{label}</span>
                 </button>
               ))}

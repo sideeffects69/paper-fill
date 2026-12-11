@@ -254,7 +254,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <div className="bg-white border border-[#e5e7eb] p-3.5 rounded-xl">
           <div className="text-[11px] font-medium text-[#5f6368] flex items-center gap-1.5">
-            <FileText className="w-3.5 h-3.5 text-[#1a73e8]" />
+            <FileText className="w-4 h-4 text-[#1a73e8]" />
             <span>Word Count</span>
           </div>
           <div className="text-xl font-bold font-mono text-[#202124] mt-1 tabular-nums">
@@ -265,7 +265,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
 
         <div className="bg-white border border-[#e5e7eb] p-3.5 rounded-xl">
           <div className="text-[11px] font-medium text-[#5f6368] flex items-center gap-1.5">
-            <ShoppingBag className="w-3.5 h-3.5 text-[#137333]" />
+            <ShoppingBag className="w-4 h-4 text-[#137333]" />
             <span>Product Picks</span>
           </div>
           <div className="text-xl font-bold font-mono text-[#202124] mt-1 tabular-nums">
@@ -276,7 +276,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
 
         <div className="bg-white border border-[#e5e7eb] p-3.5 rounded-xl">
           <div className="text-[11px] font-medium text-[#5f6368] flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#1a73e8]" />
+            <Layers className="w-4 h-4 text-[#1a73e8]" />
             <span>Comparison Matrix</span>
           </div>
           <div className="text-xl font-bold text-[#202124] mt-1">
@@ -287,7 +287,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
 
         <div className="bg-white border border-[#e5e7eb] p-3.5 rounded-xl">
           <div className="text-[11px] font-medium text-[#5f6368] flex items-center gap-1.5">
-            <ListOrdered className="w-3.5 h-3.5 text-[#5f6368]" />
+            <ListOrdered className="w-4 h-4 text-[#5f6368]" />
             <span>Table of Contents</span>
           </div>
           <div className="text-xl font-bold text-[#202124] mt-1">
@@ -338,7 +338,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
                 onClick={check.fix}
                 className="shrink-0 h-8 px-3 text-xs font-semibold rounded-lg bg-[#1a73e8] hover:bg-[#1557b0] text-white flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-4 h-4" />
                 <span>{check.actionLabel}</span>
               </button>
             )}
@@ -355,7 +355,7 @@ export const ArticleAuditPanel: React.FC<ArticleAuditPanelProps> = ({
               <span>Outbound Links ({affiliateLinks.length})</span>
             </h4>
             <span className="text-[11px] text-[#137333] font-medium flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-4 h-4" />
               <span>rel="noopener noreferrer nofollow" enforced</span>
             </span>
           </div>

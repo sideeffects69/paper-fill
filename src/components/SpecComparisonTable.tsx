@@ -105,7 +105,7 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
             onClick={handleAddRow}
             className="h-8 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
             <span>Add First Row</span>
           </button>
         )}
@@ -130,9 +130,9 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
           <button
             type="button"
             onClick={() => setShowRationales(!showRationales)}
-            className="h-7 px-2.5 flex items-center gap-1 text-[11px] font-medium text-[#5f6368] hover:text-[#202124] rounded-lg bg-white border border-[#dadce0] transition-colors cursor-pointer"
+            className="h-11 px-3 flex items-center gap-2 text-sm font-medium text-[#5f6368] hover:text-[#202124] rounded-lg bg-white border border-[#dadce0] transition-colors cursor-pointer"
           >
-            <Info className="w-3 h-3 text-[#1a73e8]" />
+            <Info className="w-4 h-4 text-[#1a73e8]" />
             <span>{showRationales ? 'Hide Notes' : 'Award Notes'}</span>
           </button>
 
@@ -141,16 +141,16 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEditingTable(!isEditingTable)}
-                className={`h-7 px-2.5 flex items-center gap-1.5 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer ${
+                className={`h-11 px-3 flex items-center gap-2 text-sm font-semibold rounded-lg border transition-colors cursor-pointer ${
                   isEditingTable
                     ? 'bg-[#1a73e8] text-white border-[#1a73e8]'
                     : 'bg-white hover:bg-[#f1f3f4] text-[#3c4043] border-[#dadce0]'
                 }`}
               >
                 {isEditingTable ? (
-                  <Save className="w-3 h-3" />
+                  <Save className="w-4 h-4" />
                 ) : (
-                  <Edit3 className="w-3 h-3 text-[#5f6368]" />
+                  <Edit3 className="w-4 h-4 text-[#5f6368]" />
                 )}
                 <span>{isEditingTable ? 'Done Editing' : 'Edit Cells'}</span>
               </button>
@@ -158,19 +158,19 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
               <button
                 type="button"
                 onClick={handleAddRow}
-                className="h-7 px-2.5 flex items-center gap-1 text-[11px] font-medium bg-white hover:bg-[#f1f3f4] text-[#3c4043] border border-[#dadce0] rounded-lg transition-colors cursor-pointer"
+                className="h-11 px-3 flex items-center gap-2 text-sm font-medium bg-white hover:bg-[#f1f3f4] text-[#3c4043] border border-[#dadce0] rounded-lg transition-colors cursor-pointer"
               >
-                <Plus className="w-3 h-3 text-[#137333]" />
+                <Plus className="w-4 h-4 text-[#137333]" />
                 <span>Add Row</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAutoAssignAwards}
-                className="h-7 px-2.5 flex items-center gap-1.5 text-[11px] font-medium text-[#1a73e8] bg-[#e8f0fe] hover:bg-[#d2e3fc] rounded-lg transition-colors cursor-pointer"
+                className="h-11 px-3 flex items-center gap-2 text-sm font-medium text-[#1a73e8] bg-[#e8f0fe] hover:bg-[#d2e3fc] rounded-lg transition-colors cursor-pointer"
                 title="Evaluate specs and pricing to compute awards"
               >
-                <Sparkles className="w-3 h-3" />
+                <Sparkles className="w-4 h-4" />
                 <span>Auto-Badges</span>
               </button>
             </>
@@ -285,9 +285,9 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteRow(idx)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#c5221f] hover:underline p-1 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#c5221f] hover:underline h-11 px-2 rounded-md transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                         <span>Delete</span>
                       </button>
                     </td>
@@ -374,13 +374,13 @@ export const SpecComparisonTable: React.FC<SpecComparisonTableProps> = ({
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 h-7 px-2.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-2 h-11 px-3 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
                       >
                         <span>View</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-4 h-4" />
                       </a>
                     ) : (
-                      <span className="text-[11px] text-[#80868b]">No link</span>
+                      <span className="text-xs text-[#80868b]">No link</span>
                     )}
                   </td>
                 </tr>

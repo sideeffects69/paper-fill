@@ -212,7 +212,7 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
           </div>
 
           <div className="flex items-center gap-1.5 text-[11px] text-[#137333] font-medium">
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-4 h-4" />
             <span>
               {hasProductUrl || hasPrice || markdownLinks.length > 0 ? (
                 <>
@@ -259,7 +259,7 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
                   >
                     <div className="flex items-center justify-between font-semibold mb-1">
                       <span>{inst.label}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#1a73e8]" />}
+                      {isSelected && <Check className="w-4 h-4 text-[#1a73e8]" />}
                     </div>
                     <p className={`text-[11px] leading-relaxed ${isSelected ? 'text-[#174ea6]' : 'text-[#5f6368]'}`}>
                       {inst.description}
@@ -293,12 +293,12 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Analyzing &amp; Revising...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-4 h-4" />
                     <span>{revisedSection ? 'Re-generate Revision' : 'Generate Section Revision'}</span>
                   </>
                 )}
@@ -306,7 +306,7 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
 
               {revisedSection && (
                 <span className="text-xs text-[#137333] font-medium flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-4 h-4" />
                   <span>Revision ready for review below</span>
                 </span>
               )}
@@ -432,7 +432,7 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
                 <div className="bg-white border-2 border-[#1a73e8]/40 rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between pb-2 border-b border-[#e5e7eb]">
                     <span className="text-[11px] font-semibold uppercase tracking-wide text-[#1a73e8] flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-4 h-4" />
                       <span>Proposed Revision</span>
                     </span>
                     <span className="text-[11px] font-medium text-[#137333] bg-[#e6f4ea] px-2 py-0.5 rounded-md">
@@ -521,7 +521,7 @@ export const SmartSectionEditorModal: React.FC<SmartSectionEditorModalProps> = (
 
                   <div className="pt-2 border-t border-[#e5e7eb] flex flex-wrap items-center gap-1.5 text-[11px] text-[#137333]">
                     <span className="flex items-center gap-1 font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <ShieldCheck className="w-4 h-4" />
                       <span>Preserved:</span>
                     </span>
                     {hasProductUrl && <span className="bg-[#e6f4ea] px-1.5 py-0.5 rounded">Product URL</span>}

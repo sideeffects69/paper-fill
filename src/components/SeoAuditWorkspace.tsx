@@ -306,7 +306,7 @@ ${auditReport.actionPlan
                     auditMode === 'draft' ? 'bg-white text-[#202124] shadow-2xs' : 'text-[#5f6368]'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5" />
+                  <FileText className="w-4 h-4" />
                   <span>Active Draft</span>
                 </button>
                 <button
@@ -316,7 +316,7 @@ ${auditReport.actionPlan
                     auditMode === 'url' ? 'bg-white text-[#202124] shadow-2xs' : 'text-[#5f6368]'
                   }`}
                 >
-                  <Globe className="w-3.5 h-3.5" />
+                  <Globe className="w-4 h-4" />
                   <span>Live Website URL</span>
                 </button>
               </div>
@@ -401,7 +401,7 @@ ${auditReport.actionPlan
                 <button
                   type="button"
                   onClick={handleExportAuditReport}
-                  className="h-9 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-sm font-medium text-[#202124] flex items-center gap-1.5 self-start sm:self-center cursor-pointer"
+                  className="h-11 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-sm font-medium text-[#202124] flex items-center gap-1.5 self-start sm:self-center cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   <Download className="w-4 h-4 text-[#5f6368]" />
                   <span>Export Report</span>
@@ -492,7 +492,7 @@ ${auditReport.actionPlan
                                   : 'bg-[#1a73e8] hover:bg-[#1557b0] text-white'
                               }`}
                             >
-                              {isApplied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+                              {isApplied ? <CheckCircle2 className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                               <span>{isApplied ? 'Applied' : 'Auto-Fix'}</span>
                             </button>
                           )}
@@ -559,10 +559,10 @@ ${auditReport.actionPlan
                 <button
                   type="button"
                   onClick={() => onAutoWriteTopic(clusterPlan.pillarPage.title)}
-                  className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   <span>Auto-Write Pillar</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
@@ -585,9 +585,9 @@ ${auditReport.actionPlan
                     <button
                       type="button"
                       onClick={() => onAutoWriteTopic(spoke.title)}
-                      className="h-9 px-3 bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#1a73e8] border border-[#dadce0] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-11 px-3 bg-[#f8fafc] hover:bg-[#e8f0fe] text-[#1a73e8] border border-[#dadce0] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-4 h-4" />
                       <span>Auto-Write This Post</span>
                     </button>
                   </div>
@@ -715,7 +715,7 @@ ${auditReport.actionPlan
                   onClick={() => copyText('llms', geoResult?.llmsTxt || defaultLlmsTxt)}
                   className="h-8 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#202124] flex items-center gap-1.5 cursor-pointer"
                 >
-                  {copiedKey === 'llms' ? <Check className="w-3.5 h-3.5 text-[#137333]" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'llms' ? <Check className="w-4 h-4 text-[#137333]" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedKey === 'llms' ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button
@@ -725,7 +725,7 @@ ${auditReport.actionPlan
                   }
                   className="h-8 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#202124] flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-4 h-4" />
                   <span>Download</span>
                 </button>
               </div>
@@ -751,9 +751,9 @@ ${auditReport.actionPlan
               <button
                 type="button"
                 onClick={() => copyText('schema', schemaReport.jsonLdScript)}
-                className="h-9 px-3.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="h-11 px-3.5 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
-                {copiedKey === 'schema' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'schema' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedKey === 'schema' ? 'Copied JSON-LD' : 'Copy Script'}</span>
               </button>
             </div>

@@ -73,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`h-9 px-3.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-12 px-5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold'
                     : 'text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]'
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onDownloadHtml}
-            className="hidden sm:flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-[#f8fafc] text-[#3c4043] border border-[#dadce0] rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 h-12 px-4 bg-white hover:bg-[#f8fafc] text-[#3c4043] border border-[#dadce0] rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
             title="Download standalone HTML file with active theme"
           >
             <Download className="w-4 h-4 text-[#5f6368]" />
@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenPublishModal}
-            className="flex items-center gap-1.5 h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            className="flex items-center gap-1.5 h-12 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
             title="Export HTML, ZIP bundle, sitemap & publish checklist"
           >
             <UploadCloud className="w-4 h-4" />

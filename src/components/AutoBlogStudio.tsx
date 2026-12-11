@@ -334,7 +334,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
         <div className="max-w-3xl mx-auto mb-3 bg-[#e6f4ea]/70 border border-[#a8dab5] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[#137333] mr-1">
-              <ShoppingBag className="w-3.5 h-3.5" />
+              <ShoppingBag className="w-4 h-4" />
               <span>Pinned Store Products ({pinnedProducts.length}):</span>
             </span>
             {pinnedProducts.map((p) => (
@@ -347,10 +347,10 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => onRemovePinnedProduct(p.url)}
-                  className="text-[#5f6368] hover:text-[#c5221f] cursor-pointer"
+                  className="text-[#5f6368] hover:text-[#c5221f] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg transition-colors"
                   aria-label={`Remove ${p.title}`}
                 >
-                  ×
+                  <span className="text-lg leading-none">×</span>
                 </button>
               </span>
             ))}
@@ -380,7 +380,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
         <div className="max-w-3xl mx-auto mb-4 bg-[#e8f0fe]/60 border border-[#1a73e8]/30 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[#174ea6] mr-1">
-              <Pin className="w-3.5 h-3.5" />
+              <Pin className="w-4 h-4" />
               <span>Pinned Web Pages ({pinnedPages.length}):</span>
             </span>
             {pinnedPages.map((p) => (
@@ -449,8 +449,8 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
         <div className="px-4 sm:px-5 py-3 border-t border-[#f1f3f4] bg-[#f8fafc]/70 rounded-b-2xl flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {/* Inline Writing Skill Picker */}
-            <div className="flex items-center gap-1.5 bg-white border border-[#dadce0] rounded-lg px-2.5 h-9">
-              <Feather className="w-3.5 h-3.5 text-[#1a73e8] shrink-0" />
+            <div className="flex items-center gap-1.5 bg-white border border-[#dadce0] rounded-lg px-2.5 h-11">
+              <Feather className="w-4 h-4 text-[#1a73e8] shrink-0" />
               <select
                 aria-label="Writing skill"
                 value={activeSkillId}
@@ -478,7 +478,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
               value={contentStyle}
               onChange={(e) => setContentStyle(e.target.value as FormatChoice)}
               disabled={isRunning}
-              className="h-9 px-2.5 bg-white border border-[#dadce0] rounded-lg text-xs sm:text-sm text-[#3c4043] font-medium hover:border-[#bdc1c6] focus:border-[#1a73e8] focus:outline-none"
+              className="h-11 px-2.5 bg-white border border-[#dadce0] rounded-lg text-xs sm:text-sm text-[#3c4043] font-medium hover:border-[#bdc1c6] focus:border-[#1a73e8] focus:outline-none"
             >
               <option value="auto">Auto Format</option>
               <option value="product_roundup">Buying Guide</option>
@@ -494,9 +494,9 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
               type="button"
               onClick={() => setShowOptions((v) => !v)}
               disabled={isRunning}
-              className="h-9 px-2.5 text-xs text-[#5f6368] hover:text-[#202124] hover:bg-[#e8eaed]/60 rounded-lg font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              className="h-11 px-2.5 text-xs text-[#5f6368] hover:text-[#202124] hover:bg-[#e8eaed]/60 rounded-lg font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-4 h-4" />
               <span>Options</span>
             </button>
           </div>
@@ -534,7 +534,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
                   onChange={(e) => setCustomNotes(e.target.value)}
                   disabled={isRunning}
                   placeholder="e.g. Focus on India pricing (₹), write for remote workers"
-                  className="w-full h-9 px-3 bg-white border border-[#dadce0] rounded-lg text-sm text-[#202124] placeholder:text-[#80868b]"
+                  className="w-full h-11 px-3 bg-white border border-[#dadce0] rounded-lg text-sm text-[#202124] placeholder:text-[#80868b]"
                 />
               </div>
               <div>
@@ -547,7 +547,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
                   onChange={(e) => setReferenceUrlsText(e.target.value)}
                   disabled={isRunning}
                   placeholder="https://amazon.in/dp/..., https://example.com/guide"
-                  className="w-full h-9 px-3 bg-white border border-[#dadce0] rounded-lg text-xs font-mono text-[#202124] placeholder:text-[#80868b]"
+                  className="w-full h-11 px-3 bg-white border border-[#dadce0] rounded-lg text-xs font-mono text-[#202124] placeholder:text-[#80868b]"
                 />
               </div>
             </div>
@@ -603,7 +603,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
             onClick={onOpenEngineSettings}
             className="inline-flex items-center gap-1.5 hover:text-[#1a73e8] cursor-pointer"
           >
-            <Cpu className="w-3.5 h-3.5" />
+            <Cpu className="w-4 h-4" />
             <span>Engine: <strong className="text-[#202124]">{activeEngineLabel}</strong></span>
           </button>
           <span className="text-[#dadce0]">·</span>
@@ -612,7 +612,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
             onClick={onOpenStores}
             className="inline-flex items-center gap-1.5 hover:text-[#1a73e8] cursor-pointer"
           >
-            <ShoppingBag className="w-3.5 h-3.5 text-[#137333]" />
+            <ShoppingBag className="w-4 h-4 text-[#137333]" />
             <span>Search Amazon &amp; Flipkart</span>
           </button>
           <span className="text-[#dadce0]">·</span>
@@ -621,7 +621,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
             onClick={onOpenWebBrowser}
             className="inline-flex items-center gap-1.5 hover:text-[#1a73e8] cursor-pointer"
           >
-            <Globe className="w-3.5 h-3.5 text-[#1a73e8]" />
+            <Globe className="w-4 h-4 text-[#1a73e8]" />
             <span>Web Browser</span>
           </button>
         </div>
@@ -647,7 +647,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
                 key={sample}
                 type="button"
                 onClick={() => setTopic(sample)}
-                className="px-3.5 py-1.5 text-sm text-[#3c4043] bg-white hover:bg-[#f1f3f4] border border-[#e5e7eb] rounded-lg transition-colors text-left cursor-pointer"
+                className="px-3.5 py-2.5 text-sm text-[#3c4043] bg-white hover:bg-[#f1f3f4] border border-[#e5e7eb] rounded-lg transition-colors text-left cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
                 {sample}
               </button>
@@ -669,7 +669,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
           <button
             type="button"
             onClick={() => runAutonomousPipeline()}
-            className="h-9 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#f6aea9] text-[#a50e0e] rounded-lg text-sm font-semibold shrink-0 cursor-pointer"
+            className="h-11 px-4 bg-white hover:bg-[#f8fafc] border border-[#f6aea9] text-[#a50e0e] rounded-lg text-sm font-semibold shrink-0 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
           >
             Try Again
           </button>
@@ -816,7 +816,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="h-9 px-3 text-sm text-[#5f6368] hover:text-[#202124] font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 text-sm text-[#5f6368] hover:text-[#202124] font-medium flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>New topic</span>
@@ -914,7 +914,7 @@ export const AutoBlogStudio: React.FC<AutoBlogStudioProps> = ({
               {(pagesRead.length > 0 || sources.length > 0 || browseLog.length > 0) && (
                 <div className="pt-4 border-t border-[#f1f3f4] space-y-2.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5f6368]">
-                    <Globe className="w-3.5 h-3.5 text-[#137333]" />
+                    <Globe className="w-4 h-4 text-[#137333]" />
                     <span>
                       Research Sources ({sources.length})
                     </span>

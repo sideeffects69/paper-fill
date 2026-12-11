@@ -452,7 +452,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                     disabled={loading || !prompt.trim()}
                     className="px-4 py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white font-medium rounded-lg flex items-center gap-1.5 disabled:opacity-50 transition-colors shrink-0"
                   >
-                    {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     <span>Brainstorm</span>
                   </button>
                 </div>
@@ -510,7 +510,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                     disabled={loading || !productName.trim()}
                     className="px-4 py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white font-medium rounded-lg flex items-center gap-1.5 disabled:opacity-50 transition-colors shrink-0"
                   >
-                    {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     <span>Generate</span>
                   </button>
                 </div>
@@ -549,7 +549,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                     className="mt-2 w-full py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg font-medium flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <span>Insert into Article</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               )}
@@ -575,7 +575,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                     disabled={loading || !prompt.trim()}
                     className="px-4 py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white font-medium rounded-lg flex items-center gap-1.5 disabled:opacity-50 transition-colors shrink-0"
                   >
-                    {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     <span>Generate FAQs</span>
                   </button>
                 </div>
@@ -609,7 +609,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                     className="w-full py-2 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg font-medium flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <span>Insert FAQ Section into Article</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               )}

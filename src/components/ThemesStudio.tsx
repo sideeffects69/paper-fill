@@ -469,15 +469,15 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
               <button
                 type="button"
                 onClick={() => jsonImportRef.current?.click()}
-                className="h-9 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] text-[#3c4043] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-11 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] text-[#3c4043] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
-                <Upload className="w-3.5 h-3.5 text-[#5f6368]" />
+                <Upload className="w-4 h-4 text-[#5f6368]" />
                 <span>Import .theme.json</span>
               </button>
               <button
                 type="button"
                 onClick={openNewBuilder}
-                className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Theme</span>
@@ -514,7 +514,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                         </h3>
                         {isActive && (
                           <span className="text-[11px] font-semibold text-[#1a73e8] inline-flex items-center gap-1 shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-4 h-4" />
                             <span>Active</span>
                           </span>
                         )}
@@ -548,7 +548,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                           className="h-8 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] inline-flex items-center gap-1 cursor-pointer"
                           title={theme.isBuiltIn ? 'Duplicate and customize' : 'Edit theme'}
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-4 h-4" />
                           <span>{theme.isBuiltIn ? 'Clone' : 'Edit'}</span>
                         </button>
 
@@ -560,7 +560,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                             title="Export theme as .theme.json"
                             aria-label={`Export ${theme.name}`}
                           >
-                            <Download className="w-3.5 h-3.5" />
+                            <Download className="w-4 h-4" />
                           </button>
                         )}
 
@@ -584,7 +584,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                               title="Delete saved theme"
                               aria-label={`Delete ${theme.name}`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )
                         )}
@@ -603,25 +603,25 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                 <Eye className="w-4 h-4 text-[#1a73e8]" />
                 <span>Live Preview — &ldquo;{currentArticle.title}&rdquo; in {activeTheme?.name}</span>
               </div>
-              <div className="inline-flex bg-[#f1f3f4] p-0.5 rounded-lg">
+              <div className="inline-flex bg-[#f1f3f4] p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('desktop')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`h-11 px-3 rounded-md text-sm font-medium inline-flex items-center gap-2 cursor-pointer ${
                     previewDevice === 'desktop' ? 'bg-white text-[#202124] shadow-2xs font-semibold' : 'text-[#5f6368]'
                   }`}
                 >
-                  <Monitor className="w-3.5 h-3.5" />
+                  <Monitor className="w-4 h-4" />
                   <span>Desktop</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('mobile')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`h-11 px-3 rounded-md text-sm font-medium inline-flex items-center gap-2 cursor-pointer ${
                     previewDevice === 'mobile' ? 'bg-white text-[#202124] shadow-2xs font-semibold' : 'text-[#5f6368]'
                   }`}
                 >
-                  <Smartphone className="w-3.5 h-3.5" />
+                  <Smartphone className="w-4 h-4" />
                   <span>Mobile</span>
                 </button>
               </div>
@@ -658,7 +658,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                     onClick={() => htmlUploadRef.current?.click()}
                     className="h-8 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#3c4043] inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload className="w-4 h-4" />
                     <span>Upload .html</span>
                   </button>
                   <button
@@ -666,7 +666,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                     onClick={() => setSubTab('prompt')}
                     className="h-8 px-3 bg-[#e8f0fe] hover:bg-[#d2e3fc] text-[#1a73e8] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-4 h-4" />
                     <span>Get Prompt</span>
                   </button>
                 </div>
@@ -743,18 +743,18 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                     value={aiDesignBrief}
                     onChange={(e) => setAiDesignBrief(e.target.value)}
                     placeholder="e.g. Minimalist Japanese magazine layout, off-white background, indigo accents, wide margins"
-                    className="flex-1 h-9 px-3 bg-white border border-[#dadce0] rounded-lg text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none"
+                    className="flex-1 h-11 px-3 bg-white border border-[#dadce0] rounded-lg text-xs text-[#202124] focus:border-[#1a73e8] focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={busyAction !== 'idle' || !aiDesignBrief.trim()}
                     onClick={handleGenerateThemeFromBrief}
-                    className="h-9 px-3.5 bg-[#1a73e8] hover:bg-[#1557b0] disabled:bg-[#dadce0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                    className="h-11 px-3.5 bg-[#1a73e8] hover:bg-[#1557b0] disabled:bg-[#dadce0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:cursor-not-allowed min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
                     {busyAction === 'generating' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-4 h-4" />
                     )}
                     <span>Generate</span>
                   </button>
@@ -785,7 +785,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setCodePane('html')}
-                      className={`h-8 px-3 rounded-md font-medium cursor-pointer ${
+                      className={`h-11 px-3 rounded-md font-medium cursor-pointer ${
                         codePane === 'html' ? 'bg-white text-[#1a73e8] shadow-2xs font-semibold' : 'text-[#5f6368]'
                       }`}
                     >
@@ -794,7 +794,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => setCodePane('css')}
-                      className={`h-8 px-3 rounded-md font-medium cursor-pointer ${
+                      className={`h-11 px-3 rounded-md font-medium cursor-pointer ${
                         codePane === 'css' ? 'bg-white text-[#1a73e8] shadow-2xs font-semibold' : 'text-[#5f6368]'
                       }`}
                     >
@@ -807,23 +807,23 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                       type="button"
                       disabled={busyAction !== 'idle'}
                       onClick={() => handleAutoMapHtml(false)}
-                      className="h-8 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#3c4043] inline-flex items-center gap-1 cursor-pointer"
+                      className="h-11 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#3c4043] inline-flex items-center gap-1 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Automatically insert {{TITLE}}, {{CONTENT}}, {{TOC}}, etc. into any raw pasted HTML page"
                     >
-                      <Wand2 className="w-3.5 h-3.5 text-[#1a73e8]" />
+                      <Wand2 className="w-4 h-4 text-[#1a73e8]" />
                       <span>Auto-Map Connectors</span>
                     </button>
                     <button
                       type="button"
                       disabled={busyAction !== 'idle'}
                       onClick={() => handleAutoMapHtml(true)}
-                      className="h-8 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#1a73e8] inline-flex items-center gap-1 cursor-pointer"
+                      className="h-11 px-2.5 bg-white hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#1a73e8] inline-flex items-center gap-1 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                       title="Use your active AI (Qwen / Ollama / Gemini) to smartly convert raw HTML into a theme"
                     >
                       {busyAction === 'mapping' ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles className="w-4 h-4" />
                       )}
                       <span>AI Map</span>
                     </button>
@@ -895,19 +895,19 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                   <button
                     type="button"
                     onClick={() => handleExportThemeJson(draftTheme)}
-                    className="h-9 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#3c4043] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-11 px-3 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-semibold text-[#3c4043] inline-flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Export .json</span>
                   </button>
                   <button
                     type="button"
                     disabled={busyAction !== 'idle'}
                     onClick={() => handleSaveDraftTheme(true)}
-                    className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
                     {busyAction === 'saving' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
                       <Check className="w-4 h-4" />
                     )}
@@ -925,25 +925,25 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
                 <Eye className="w-4 h-4 text-[#1a73e8]" />
                 <span>Live Theme Preview</span>
               </div>
-              <div className="inline-flex bg-[#f1f3f4] p-0.5 rounded-lg">
+              <div className="inline-flex bg-[#f1f3f4] p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('desktop')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`h-11 px-3 rounded-md text-sm font-medium inline-flex items-center gap-2 cursor-pointer ${
                     previewDevice === 'desktop' ? 'bg-white text-[#202124] shadow-2xs font-semibold' : 'text-[#5f6368]'
                   }`}
                 >
-                  <Monitor className="w-3.5 h-3.5" />
+                  <Monitor className="w-4 h-4" />
                   <span>Desktop</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('mobile')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`h-11 px-3 rounded-md text-sm font-medium inline-flex items-center gap-2 cursor-pointer ${
                     previewDevice === 'mobile' ? 'bg-white text-[#202124] shadow-2xs font-semibold' : 'text-[#5f6368]'
                   }`}
                 >
-                  <Smartphone className="w-3.5 h-3.5" />
+                  <Smartphone className="w-4 h-4" />
                   <span>Mobile</span>
                 </button>
               </div>
@@ -1013,7 +1013,7 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
               <button
                 type="button"
                 onClick={handleCopyPrompt}
-                className="h-9 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-11 px-4 bg-[#1a73e8] hover:bg-[#1557b0] text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
                 {copiedPrompt ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedPrompt ? 'Prompt Copied!' : 'Copy Full Theme Prompt'}</span>
@@ -1022,11 +1022,11 @@ export const ThemesStudio: React.FC<ThemesStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('builder')}
-                className="h-9 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] text-[#202124] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-11 px-3.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] text-[#202124] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
               >
-                <FileCode className="w-3.5 h-3.5 text-[#1a73e8]" />
+                <FileCode className="w-4 h-4 text-[#1a73e8]" />
                 <span>Paste HTML into Theme Builder</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>

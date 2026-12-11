@@ -747,13 +747,13 @@ export default function App() {
                   type="button"
                   onClick={handlePolishArticleWithSkill}
                   disabled={isPolishingArticle}
-                  className="h-8 px-3 bg-[#e8f0fe] hover:bg-[#d2e3fc] text-[#174ea6] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                  className="h-11 px-3 text-sm font-medium text-[#174ea6] rounded-lg transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
                   title={`Humanize & polish draft using "${activeSkill.name}"`}
                 >
                   {isPolishingArticle ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Wand2 className="w-3.5 h-3.5" />
+                    <Wand2 className="w-4 h-4" />
                   )}
                   <span>{isPolishingArticle ? 'Polishing...' : `Polish · ${activeSkill.badge}`}</span>
                 </button>
@@ -762,14 +762,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowQuickStoreBar((v) => !v)}
-                  className={`h-8 px-2.5 border rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    showQuickStoreBar
-                      ? 'bg-[#e6f4ea] border-[#a8dab5] text-[#137333]'
-                      : 'bg-white hover:bg-[#f8fafc] border-[#dadce0] text-[#3c4043]'
-                  }`}
+                  className="h-11 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors flex-1"
                   title="Paste an Amazon, Flipkart, or store URL to insert a product card"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 text-[#137333]" />
+                  <ShoppingBag className="w-4 h-4 text-[#137333]" />
                   <span>+ Store Product</span>
                 </button>
 
@@ -803,37 +799,37 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setEditorLayout('split')}
-                    className={`h-7 px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                    className={`h-10 px-3 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                       editorLayout === 'split'
                         ? 'bg-white text-[#202124] shadow-2xs font-semibold'
                         : 'text-[#5f6368] hover:text-[#202124]'
                     }`}
                   >
-                    <Columns className="w-3.5 h-3.5" />
+                    <Columns className="w-4 h-4" />
                     <span>Split</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorLayout('write')}
-                    className={`h-7 px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                    className={`h-10 px-3 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                       editorLayout === 'write'
                         ? 'bg-white text-[#202124] shadow-2xs font-semibold'
                         : 'text-[#5f6368] hover:text-[#202124]'
                     }`}
                   >
-                    <FileEdit className="w-3.5 h-3.5" />
+                    <FileEdit className="w-4 h-4" />
                     <span>Write</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorLayout('preview')}
-                    className={`h-7 px-2.5 rounded-md text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                    className={`h-10 px-3 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                       editorLayout === 'preview'
                         ? 'bg-white text-[#202124] shadow-2xs font-semibold'
                         : 'text-[#5f6368] hover:text-[#202124]'
                     }`}
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-4 h-4" />
                     <span>Preview</span>
                   </button>
                 </div>
@@ -843,33 +839,33 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsMediaStudioOpen(true)}
-                  className="h-8 px-2.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 rounded-lg text-xs font-medium text-[#3c4043] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                 >
-                  <ImageIcon className="w-3.5 h-3.5 text-[#5f6368]" />
+                  <ImageIcon className="w-4 h-4 text-[#5f6368]" />
                   <span>Media</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAffiliateModalOpen(true)}
-                  className="h-8 px-2.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 rounded-lg text-xs font-medium text-[#3c4043] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Tag className="w-3.5 h-3.5 text-[#5f6368]" />
+                  <Tag className="w-4 h-4 text-[#5f6368]" />
                   <span>Links</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleImportHtmlClick}
-                  className="h-8 px-2.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 rounded-lg text-xs font-medium text-[#3c4043] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                 >
-                  <FolderOpen className="w-3.5 h-3.5 text-[#5f6368]" />
+                  <FolderOpen className="w-4 h-4 text-[#5f6368]" />
                   <span>Import</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCreatePostModalOpen(true)}
-                  className="h-8 px-2.5 bg-white hover:bg-[#f8fafc] border border-[#dadce0] rounded-lg text-xs font-medium text-[#3c4043] flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 rounded-lg text-xs font-medium text-[#3c4043] hover:bg-[#f1f3f4] border border-[#dadce0] rounded-lg flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#5f6368]" />
+                  <Plus className="w-4 h-4 text-[#5f6368]" />
                   <span>New</span>
                 </button>
               </div>
@@ -895,12 +891,12 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={!quickStoreUrl.trim() || isExtractingQuickUrl}
-                  className="h-9 px-3.5 bg-[#137333] hover:bg-[#0d652d] disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 px-3 rounded-lg text-xs font-semibold text-white rounded-lg flex items-center gap-1.5 cursor-pointer"
                 >
                   {isExtractingQuickUrl ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4" />
                   )}
                   <span>Insert Product Card</span>
                 </button>
@@ -999,7 +995,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setStudioSubTab('seo')}
-                  className={`h-9 px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer ${
+                  className={`h-11 px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer ${
                     studioSubTab === 'seo'
                       ? 'bg-white text-[#1a73e8] shadow-2xs font-semibold'
                       : 'text-[#5f6368] hover:text-[#202124]'
@@ -1011,7 +1007,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setStudioSubTab('themes')}
-                  className={`h-9 px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer ${
+                  className={`h-11 px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer ${
                     studioSubTab === 'themes'
                       ? 'bg-white text-[#1a73e8] shadow-2xs font-semibold'
                       : 'text-[#5f6368] hover:text-[#202124]'
